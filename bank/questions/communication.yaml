@@ -1,0 +1,163 @@
+# Question bank: Professional Communication & Team Operations
+# See docs/AUTHORING.md for the schema. Never reuse or renumber an id.
+- id: comm-001
+  legacy: draft-1 Q7
+  stem: What do you do when people's calendars aren't updated?
+  options:
+  - id: A
+    text: Assume they are free whenever an open slot appears and send an invite immediately
+  - id: B
+    text: Wait for them to notice the missing meeting and schedule it on their own
+  - id: C
+    text: Reach out and remind everyone to update their calendar by a specific time
+  - id: D
+    text: Cancel the meeting and handle everything through status updates instead
+  answer: C
+- id: comm-002
+  legacy: draft-1 Q8
+  stem: How does U-CREW schedule meetings?
+  options:
+  - id: A
+    text: By polling everyone's availability through a third party tool like When2Meet
+  - id: B
+    text: By posting open slots on a shared spreadsheet and waiting for team members to sign up
+  - id: C
+    text: By checking team members' Outlook calendars directly and sending an invite, since everyone is expected to keep their Outlook calendar current
+  - id: D
+    text: By messaging each person individually to ask when they are free
+  answer: C
+- id: comm-003
+  legacy: draft-1 Q9
+  stem: 'Follow up: Why does U-CREW schedule through Outlook instead of polling tools like When2Meet?'
+  options:
+  - id: A
+    text: When2Meet is not allowed on university computers
+  - id: B
+    text: Keeping an up to date calendar is the industry standard, and scheduling directly from it cuts out back and forth messages and the delays they cause
+  - id: C
+    text: Outlook automatically books the meeting room for every invite
+  - id: D
+    text: Polling tools only work for groups of five or fewer people
+  answer: B
+- id: comm-004
+  legacy: draft-1 Q10
+  stem: What do you do when there is no communication to move the report forward?
+  options:
+  - id: A
+    text: Wait until someone else takes ownership so you don't step on anyone's toes
+  - id: B
+    text: Reach out to the responsible team member with a polite status check, offer help, or propose next steps
+  - id: C
+    text: Report the delay to senior leadership right away without talking to your peers first
+  - id: D
+    text: Rewrite the report yourself without telling the rest of the team
+  answer: B
+- id: comm-005
+  legacy: draft-1 Q11
+  stem: When is it appropriate to reach out for help while struggling on a project?
+  options:
+  - id: A
+    text: Immediately upon receiving the task, before trying anything on your own
+  - id: B
+    text: Only after the deadline has passed and the deliverable is late
+  - id: C
+    text: Never, since professionals are expected to solve every obstacle on their own
+  - id: D
+    text: After a genuine effort to troubleshoot, when you hit a concrete roadblock and waiting longer would put the timeline at risk
+  answer: D
+- id: comm-006
+  legacy: draft-1 Q12
+  stem: Why is it important to keep messages concise and proactive?
+  options:
+  - id: A
+    text: Short messages leave less of a written record, which keeps channels uncluttered
+  - id: B
+    text: Busy readers can act quickly, and anticipating their questions shows initiative
+  - id: C
+    text: Long messages are against company policy
+  - id: D
+    text: It lets you leave out details the reader needs to make a decision
+  answer: B
+- id: comm-007
+  legacy: draft-1 Q13
+  stem: What do you do when people aren't responding to your messages?
+  options:
+  - id: A
+    text: Assume they saw it and move forward with your own decision
+  - id: B
+    text: Follow up with the person or channel and ask whether they've had a chance to read your previous message
+  - id: C
+    text: Resend the same message every hour until someone replies
+  - id: D
+    text: Escalate to your supervisor right away without following up first
+  answer: B
+- id: comm-008
+  legacy: draft-1 Q14
+  stem: Why should you react with an emoji when a teammate asks the channel to acknowledge a message?
+  options:
+  - id: A
+    text: It boosts the message so it appears at the top of the channel
+  - id: B
+    text: It is only required for messages from supervisors
+  - id: C
+    text: It confirms you read the message, so the sender doesn't have to follow up and the team avoids delays
+  - id: D
+    text: It replaces the need to complete any action the message asks for
+  answer: C
+- id: comm-009
+  legacy: draft-1 Q15
+  stem: When team members have variable schedules, what is the best way to determine how much work someone can take on?
+  options:
+  - id: A
+    text: Assign the same workload to everyone so it stays fair
+  - id: B
+    text: Look at their past hours and assume they will match them
+  - id: C
+    text: Ask them directly, "When do you think you could get this done?"
+  - id: D
+    text: Give them the task and check back only if it misses the deadline
+  answer: C
+- id: comm-010
+  legacy: draft-1 Q16
+  stem: You notice an inefficiency in a workflow that falls slightly outside your assigned scope, but fixing it would benefit the whole team. What is the best way to propose a solution?
+  options:
+  - id: A
+    text: Fix it yourself right away, since the result will speak for itself
+  - id: B
+    text: Point out who caused the inefficiency so it doesn't happen again
+  - id: C
+    text: Mention the problem in passing and let leadership figure out a fix
+  - id: D
+    text: Frame it around shared goals, present a concrete solution with its benefit to the team, and ask for feedback or permission to proceed
+  answer: D
+- id: comm-011
+  legacy: draft-1 Q17
+  stem: Which email draft below represents professional communication (Initiative, Efficiency, Beauty)?
+  options:
+  - id: A
+    text: Email A
+  - id: B
+    text: Email B
+  - id: C
+    text: Email C
+  - id: D
+    text: Email D
+  answer: D
+  images:
+  - images/comm-011-a.png
+  - images/comm-011-b.png
+  - images/comm-011-c.png
+  - images/comm-011-d.png
+- id: comm-012
+  legacy: draft-1 Q18
+  stem: After a site assessment, you take all the equipment photos and nameplate data on your phone. The next day you get sick and are out for a week. What practice would have kept the project on track?
+  options:
+  - id: A
+    text: Keep the photos on your phone until the report is ready, so the files don't get mixed up
+  - id: B
+    text: Upload the photos and data to the shared team folder the same day and label each picture (for example, pump 1 nameplate, chiller 4 nameplate)
+  - id: C
+    text: Text the photos to one teammate so at least one other person has them
+  - id: D
+    text: Email the photos to the client so they have a backup copy
+  answer: B

@@ -1,0 +1,261 @@
+# Question bank: System-Specific Technical Audits
+# See docs/AUTHORING.md for the schema. Never reuse or renumber an id.
+- id: sys-001
+  legacy: draft-2 Q44
+  stem: What key parameters must be included on a Compressed Air field inventory checklist?
+  options:
+  - id: A
+    text: Compressor count, horsepower rating (HP/kW), compressor type (rotary screw, reciprocating, centrifugal), voltage/amps, operating pressure setpoints (PSI cut-in/cut-out), control strategy (load/unload, VFD, modulation), annual operating hours, end-use purpose, and leak status.
+  - id: B
+    text: Receiver tank paint color, main header pipe manufacturer, ambient room humidity, emergency shutoff valve location, and original installation contractor name.
+  - id: C
+    text: Primary air filter brand, desiccant replacement date, cooling water pipe material, drain valve solenoid voltage, and noise level in decibels.
+  - id: D
+    text: Total plant square footage, peak facility kilowatt demand, distance to nearest utility substation, transformer oil temperature, and backup generator capacity.
+  answer: A
+- id: sys-002
+  legacy: draft-2 Q45
+  stem: In a compressed air energy assessment, what is a Fishbone diagram?
+  options:
+  - id: A
+    text: A financial chart plotting cumulative maintenance costs versus energy savings over time.
+  - id: B
+    text: A visual diagnostic tool that maps the entire compressed air distribution system---from supply components to end-use demand nodes---to trace cause-and-effect relationships and airflow paths.
+  - id: C
+    text: A 3D CAD schematic depicting physical pipe slopes and condensate drainage collection points.
+  - id: D
+    text: A statistical control chart tracking fluctuations in header pressure over a 24-hour period.
+  answer: B
+- id: sys-003
+  legacy: draft-2 Q46
+  stem: How is a Fishbone diagram applied when modeling a compressed air system?
+  options:
+  - id: A
+    text: By calculating the exact thermodynamic efficiency of rotary screw compressors using real-time sensor data.
+  - id: B
+    text: By structuring the main header as the central spine and branching off secondary lines, equipment loads, pressure drops, and leak points to model system behavior and locate inefficiencies.
+  - id: C
+    text: By ranking all plant energy consumers strictly by total annual electricity cost from highest to lowest.
+  - id: D
+    text: By measuring the ambient temperature and humidity surrounding air intake filters to predict dryer dew points.
+  answer: B
+- id: sys-004
+  legacy: draft-2 Q46a
+  stem: Refer to the diagram. What does the central horizontal "spine" of the fishbone represent?
+  options:
+  - id: A
+    text: The electrical feeder supplying power to the compressor motors.
+  - id: B
+    text: The main distribution header carrying air from the supply components to the demand-side branches.
+  - id: C
+    text: The condensate drain line running from the receiver tank to the floor drain.
+  - id: D
+    text: The refrigerant circuit inside the compressed air dryer.
+  answer: B
+  images:
+  - images/sys-004.png
+- id: sys-005
+  legacy: draft-2 Q46b
+  stem: Refer to the same diagram. Header pressure is normal, but the end use on Branch C is starved for pressure. Where should the auditor look first?
+  options:
+  - id: A
+    text: The compressor control setpoints at the supply side.
+  - id: B
+    text: The secondary line feeding Branch C (undersized piping, restrictions, or leaks between the header and the end use).
+  - id: C
+    text: The compressor air intake filter.
+  - id: D
+    text: The utility's demand charge schedule.
+  answer: B
+  images:
+  - images/sys-004.png
+- id: sys-006
+  legacy: draft-2 Q47
+  stem: Why is a Fishbone diagram particularly useful during compressed air system modeling?
+  options:
+  - id: A
+    text: It replaces the need for physical pressure gauges and flow meters during field audits.
+  - id: B
+    text: It automatically generates utility rebate paperwork for VFD compressor retrofits.
+  - id: C
+    text: It helps auditors systematically trace how supply-side operational changes (e.g., pressure setpoints, control strategies) impact demand-side performance and end-use pressure losses.
+  - id: D
+    text: It calculates the precise electrical power factor surcharge applied by the utility company.
+  answer: C
+- id: sys-007
+  legacy: draft-2 Q48
+  stem: What is the primary function of a Rooftop Unit (RTU)?
+  options:
+  - id: A
+    text: Compress domestic tap water and store it at high temperatures.
+  - id: B
+    text: Condition and deliver outside and recirculated air to building zones using an integrated mechanical cooling and heating system housed in a single cabinet on the roof.
+  - id: C
+    text: Vent out hazardous indoor gases and maintain negative pressure in parking garages.
+  - id: D
+    text: Generate centralized chilled water and distribute it via hydronic loops.
+  answer: B
+- id: sys-008
+  legacy: draft-2 Q48a
+  stem: Refer to the RTU cutaway. Which labeled component allows the unit to provide "free cooling" when outdoor conditions permit?
+  options:
+  - id: A
+    text: Return air damper
+  - id: B
+    text: Outdoor-air damper section
+  - id: C
+    text: Supply fan
+  - id: D
+    text: Filter
+  answer: B
+  images:
+  - images/sys-008.png
+- id: sys-009
+  legacy: draft-2 Q49
+  stem: What is the primary function of an Air Handling Unit (AHU)?
+  options:
+  - id: A
+    text: Circulate and condition air as part of a central HVAC system, pulling air from inside and outside, conditioning it via heating/cooling coils, and distributing it through ductwork.
+  - id: B
+    text: Burn natural gas directly to produce high-pressure steam for high-rise winter heating.
+  - id: C
+    text: Capture waste heat from server racks and convert it into electrical grid power.
+  - id: D
+    text: Pump high-velocity refrigerant directly through building envelope insulation.
+  answer: A
+- id: sys-010
+  legacy: draft-2 Q49a
+  stem: Refer to the AHU diagram. Which sequence correctly describes the path of air through the unit?
+  options:
+  - id: A
+    text: Supply fan → heating coil → filters → mixing box → return duct
+  - id: B
+    text: Mixing box → filters → cooling/heating coils → supply fan → supply duct
+  - id: C
+    text: Cooling coil → mixing box → supply fan → filters → return duct
+  - id: D
+    text: Filters → supply duct → heating coil → mixing box → supply fan
+  answer: B
+  images:
+  - images/sys-010.png
+- id: sys-011
+  legacy: draft-2 Q50
+  stem: What is the primary function of a Chiller, and how does it deliver cooling?
+  options:
+  - id: A
+    text: Heat domestic water supplies by drawing thermal energy out of exhaust air.
+  - id: B
+    text: Remove heat from a liquid (water/glycol) via a vapor-compression or absorption cycle, which is then circulated through AHU coils or process equipment to provide space/process cooling.
+  - id: C
+    text: Provide localized space heating by blowing hot combustion gases directly across office floors.
+  - id: D
+    text: Pressurize outdoor air to maintain positive building pressure.
+  answer: B
+- id: sys-012
+  legacy: draft-2 Q50a
+  stem: Refer to the chiller loop diagram. Which loop carries heat from the chiller's condenser to the cooling tower?
+  options:
+  - id: A
+    text: The condenser water loop
+  - id: B
+    text: The chilled water loop to the AHU coils
+  - id: C
+    text: Chilled pump line
+  - id: D
+    text: Hot air release
+  answer: A
+  images:
+  - images/sys-012.png
+- id: sys-013
+  legacy: draft-2 Q51
+  stem: What is the primary function of a Boiler?
+  options:
+  - id: A
+    text: Supply hot water or steam for space heating, industrial processes, or domestic needs by burning fuel or using electric heating elements.
+  - id: B
+    text: Cool down circulating water loops by spraying water into ambient outdoor air streams.
+  - id: C
+    text: Mechanically filter fine dust particles from high-velocity exhaust ductwork.
+  - id: D
+    text: Compress refrigerant vapor and raise its temperature before it enters condenser coils.
+  answer: A
+- id: sys-014
+  legacy: draft-2 Q51a
+  stem: Refer to the boiler loop diagram. Why is the return water temperature lower than the supply temperature?
+  options:
+  - id: A
+    text: The water gives up heat to the building heating coils before returning to the boiler.
+  - id: B
+    text: The boiler cools the water as it passes through the burner.
+  - id: C
+    text: The pump removes heat from the fluid.
+  - id: D
+    text: The return pipe is insulated better than the supply pipe.
+  answer: A
+  images:
+  - images/sys-014.png
+- id: sys-015
+  legacy: draft-2 Q52
+  stem: What is the primary function of a Water Heater?
+  options:
+  - id: A
+    text: Condition primary supply air in central AHUs using waste hot water.
+  - id: B
+    text: Heat and store water specifically for domestic/sanitary use (sinks, showers, kitchen facilities).
+  - id: C
+    text: Reject thermal loads from a water-cooled chiller into an open cooling tower basin.
+  - id: D
+    text: Generate low-pressure steam to drive large absorption cooling chillers.
+  answer: B
+- id: sys-016
+  legacy: draft-2 Q53
+  stem: What is the primary function of an Exhaust Fan?
+  options:
+  - id: A
+    text: Pull stale air, odors, moisture, or pollutants out of specific indoor spaces and expel them outdoors.
+  - id: B
+    text: Deliver cool, filtered outside air directly into the building core to meet baseline ventilation codes.
+  - id: C
+    text: Boost liquid water pressure through multi-story plumbing risers.
+  - id: D
+    text: Circulate chilled water evenly through a closed-loop distribution network.
+  answer: A
+- id: sys-017
+  legacy: draft-2 Q54
+  stem: What is the primary function of an Economizer?
+  options:
+  - id: A
+    text: Reduce mechanical cooling energy by introducing cool outdoor air directly for free cooling when ambient conditions permit.
+  - id: B
+    text: Recycle electrical current back into the main utility grid when motor loads drop.
+  - id: C
+    text: Capture condensation moisture from cooling coils for plumbing reuse.
+  - id: D
+    text: Physically block outside air infiltration to maintain rigid duct static pressure.
+  answer: A
+- id: sys-018
+  legacy: draft-2 Q55
+  stem: What core data points are required to calculate lighting energy savings, and what is the standard formula?
+  options:
+  - id: A
+    text: 'Data: Fixture count, baseline watts, proposed watts, operating hours. Formula: kWh Savings = (Baseline Watts − Proposed Watts) × Fixture Count × Annual Hours / 1,000.'
+  - id: B
+    text: 'Data: Fixture count, lumen output, ceiling height, room color. Formula: kWh Savings = (Baseline Lumens − Proposed Lumens) × Fixture Count × Annual Hours / 1,000.'
+  - id: C
+    text: 'Data: Fixture count, baseline watts, proposed watts, operating hours. Formula: kWh Savings = (Baseline Watts + Proposed Watts) × Fixture Count × Annual Hours / 1,000.'
+  - id: D
+    text: 'Data: Fixture count, baseline watts, proposed watts, utility rate. Formula: kWh Savings = (Baseline Watts − Proposed Watts) × Fixture Count × Utility Rate.'
+  answer: A
+- id: sys-019
+  legacy: draft-2 Q56
+  stem: According to standard industry rules of thumb, what are the typical full-load operating efficiencies for standard boilers and water-cooled chillers?
+  options:
+  - id: A
+    text: 'Boilers: 40--50% thermal efficiency; Chillers: 2.5--3.5 kW/ton.'
+  - id: B
+    text: 'Boilers: 75--85% thermal efficiency; Chillers: 0.5--0.7 kW/ton.'
+  - id: C
+    text: 'Boilers: 95--99% thermal efficiency; Chillers: 1.2--1.8 kW/ton.'
+  - id: D
+    text: 'Boilers: 60--65% thermal efficiency; Chillers: 0.1--0.3 kW/ton. ## Reporting & Deliverables'
+  answer: B

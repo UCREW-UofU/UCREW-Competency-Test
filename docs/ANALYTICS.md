@@ -1,0 +1,63 @@
+# Loading results into Excel
+
+## The routine
+
+1. Students email you their results (a `.json` attachment, and a backup code in the email body).
+2. Put the files somewhere together, for example `analytics/inbox/` (git-ignored). Any of these work:
+   - the `.json` attachments saved from the emails
+   - emails saved as `.eml` (drag them out of Outlook into the folder)
+   - a text file with the pasted results code
+3. Run:
+
+   ```bash
+   pip install -r requirements.txt            # once
+   python analytics/ingest.py analytics/inbox
+   ```
+
+4. Open `analytics/UCREW_Competency_Results.xlsx`.
+
+Run it as often as you like. A test already in the workbook (same attempt id) is skipped, and an
+attachment plus the pasted code from the same email counts once. Unreadable files are listed and skipped;
+the rest are still loaded. Use `--workbook path.xlsx` to keep the workbook elsewhere.
+
+## What is in the workbook
+
+| Sheet | Use it to |
+|---|---|
+| **Section Summary** | See accuracy by area, and how students say they answered. Yellow cells filter by cohort and test number. |
+| **By Cohort** | Compare cohorts area by area. |
+| **Progress** | See accuracy by test number: test 1 is each student's baseline, later tests show change. The best view for "did training work?" |
+| **Student Progress** | See each student's first vs latest test and their latest result by area. |
+| **Item Analysis** | Find questions that are too hard, too easy, or keyed wrong, and which wrong options students pick. |
+| **Attempts**, **Responses** | Raw data: one row per test, one row per answer. |
+
+Every number outside the two raw sheets is a live Excel formula over them. The first sheets are rebuilt each run,
+so copy anything you want to keep to your own sheet (your own sheets are never touched).
+
+## Reading the numbers
+
+- **Accuracy when "Knew it"** is the best proxy for knowledge actually retained. The test is open notes, so raw
+  accuracy partly measures how well people look things up (also a useful skill, tracked as "Looked it up").
+- **Test number** is by submit date per student, so a late-arriving email still lands in the right place.
+- **Small groups are noisy.** With about 30 students per semester, treat differences of a few points as noise.
+  Look for consistent gaps across areas and cohorts.
+- **Edited questions** show up as separate rows in Item Analysis (`Old version`). Compare like with like.
+- If a student's file disagrees with the bank (for example an edited file), the ingest re-grades the answer from the bank
+  when the question wording is unchanged, and tells you how many it changed.
+
+## Add more charts
+
+Pivot tables and your own charts on new sheets work as usual: point them at `Responses` (one row per answer, with
+cohort, test number, area, correct and how-answered columns).
+
+## Try it with fake data
+
+```bash
+python analytics/make_sample_data.py analytics/sample --students 30
+python analytics/ingest.py analytics/sample --workbook analytics/sample.xlsx
+```
+
+## Privacy
+
+Student names and emails are in these files. They are git-ignored, so keep them in a UofU-approved location
+and out of the repository.

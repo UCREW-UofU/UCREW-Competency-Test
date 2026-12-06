@@ -1,0 +1,17 @@
+# Built from bank/ on every deploy (python tools/build_bank.py)
+site/data/
+
+# Student data must never be committed. This repo is public.
+analytics/*.xlsx
+analytics/inbox/
+analytics/exports/
+analytics/sample/
+ucrew-results_*.json
+ucrew-history_*.json
+*.eml
+~$*
+
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store

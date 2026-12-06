@@ -1,0 +1,93 @@
+# Question bank: Data Collection Strategy
+# See docs/AUTHORING.md for the schema. Never reuse or renumber an id.
+- id: data-001
+  legacy: draft-1 Q25
+  stem: What is data collection in the context of an energy assessment?
+  options:
+  - id: A
+    text: Reviewing the facility's financial statements after the site visit
+  - id: B
+    text: Collecting key information on site from the facility manager or measuring parameters with instruments
+  - id: C
+    text: Researching utility rebates available in the facility's area online
+  - id: D
+    text: Writing the savings calculations for each recommendation
+  answer: B
+- id: data-002
+  legacy: draft-1 Q26
+  stem: 'You have limited time at a 50 hp air compressor. Rank these data points from highest to lowest priority for a savings calculation: W) actual power draw (amps or kW), X) annual operating hours, Y) nameplate model number, Z) color of the compressor housing.'
+  options:
+  - id: A
+    text: W and X (tied), then Y, then Z
+  - id: B
+    text: Y, then Z, then W and X (tied)
+  - id: C
+    text: Z, then W, then X, then Y
+  - id: D
+    text: X, then Z, then Y, then W
+  answer: A
+- id: data-003
+  legacy: draft-1 Q27
+  stem: Which tool would you use to measure the electrical current drawn by equipment over several days?
+  options:
+  - id: A
+    text: Current transducer (CT) logger
+  - id: B
+    text: Infrared (IR) thermal camera
+  - id: C
+    text: Light (lux/fc) meter
+  - id: D
+    text: Ultrasonic leak detector
+  answer: A
+- id: data-004
+  legacy: draft-1 Q28
+  stem: An assessor wants to measure surface heat loss from an uninsulated oven wall. Which tool is best suited?
+  options:
+  - id: A
+    text: Light meter
+  - id: B
+    text: Current transducer logger
+  - id: C
+    text: Ultrasonic leak detector
+  - id: D
+    text: Infrared (IR) thermal camera
+  answer: D
+- id: data-005
+  legacy: draft-1 Q29
+  stem: Why is field data collection critical even when engineering assumptions could be made?
+  options:
+  - id: A
+    text: Assumptions are never allowed in IIAC reports
+  - id: B
+    text: Measured data anchors the baseline, so savings estimates are accurate and defensible to the client
+  - id: C
+    text: Field data is only needed when the client asks for it
+  - id: D
+    text: Collecting data lets you skip the utility bill analysis
+  answer: B
+- id: data-006
+  legacy: draft-1 Q30
+  stem: Which set of data points should you collect for nearly every piece of energy using equipment, regardless of type?
+  options:
+  - id: A
+    text: Rated power (nameplate hp or kW), actual load (amps or kW), and operating hours or schedule
+  - id: B
+    text: Purchase price, installation date, and warranty status
+  - id: C
+    text: Manufacturer, color, and serial number
+  - id: D
+    text: Room square footage, number of nearby employees, and lighting level
+  answer: A
+- id: data-007
+  legacy: draft-1 Q31
+  stem: For a recommendation targeting runtime reduction of an electric process heater, which data points are most critical?
+  options:
+  - id: A
+    text: Building square footage and roof thermal resistance
+  - id: B
+    text: Number of office employees on each shift
+  - id: C
+    text: Facility water consumption and sewer rates
+  - id: D
+    text: Heater power draw (kW) and operating hours or schedule
+  answer: D

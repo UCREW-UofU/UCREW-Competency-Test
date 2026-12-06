@@ -1,0 +1,46 @@
+# Sections of the test. 'draw' = how many questions are randomly drawn from that section per test.
+parts:
+  1: Foundation & Strategy
+  2: Field & Analytical Execution
+  3: Reporting & Deliverables
+sections:
+- id: philosophy
+  slug: phil
+  title: Philosophy & Core Mantras
+  part: 1
+  draw: 3
+- id: communication
+  slug: comm
+  title: Professional Communication & Team Operations
+  part: 1
+  draw: 4
+- id: excel
+  slug: xl
+  title: Excel Formatting & Financial Modeling
+  part: 1
+  draw: 3
+- id: data-collection
+  slug: data
+  title: Data Collection Strategy
+  part: 2
+  draw: 4
+- id: utilities
+  slug: util
+  title: Utilities Analysis (Electric & Thermal)
+  part: 2
+  draw: 4
+- id: load-end-use
+  slug: load
+  title: Load Factor, Power Factor & End-Use Breakdown
+  part: 2
+  draw: 4
+- id: system-audits
+  slug: sys
+  title: System-Specific Technical Audits
+  part: 2
+  draw: 5
+- id: reporting
+  slug: rpt
+  title: Reporting & Deliverables
+  part: 3
+  draw: 6

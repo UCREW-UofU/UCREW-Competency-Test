@@ -1,0 +1,80 @@
+# Question bank: Philosophy & Core Mantras
+# See docs/AUTHORING.md for the schema. Never reuse or renumber an id.
+- id: phil-001
+  legacy: draft-1 Q1
+  stem: Matt's Mantra ranks energy conservation measures from highest to lowest savings potential. What is the correct order?
+  options:
+  - id: A
+    text: Replace -> Repurpose -> Turn Down -> Turn Off
+  - id: B
+    text: Turn Off -> Turn Down -> Repurpose -> Replace
+  - id: C
+    text: Turn Down -> Turn Off -> Replace -> Repurpose
+  - id: D
+    text: Turn Off -> Repurpose -> Turn Down -> Replace
+  answer: B
+- id: phil-002
+  legacy: draft-1 Q2
+  stem: A plant's air compressors run overnight and on weekends even though production is shut down. Which recommendation best fits "Turn Off"?
+  options:
+  - id: A
+    text: Install a high efficiency compressor
+  - id: B
+    text: Shut the compressors down during non production hours
+  - id: C
+    text: Lower the system pressure from 110 psi to 95 psi
+  - id: D
+    text: Use compressor waste heat to warm the warehouse
+  answer: B
+- id: phil-003
+  legacy: draft-1 Q3
+  stem: Which recommendation best fits "Turn Down"?
+  options:
+  - id: A
+    text: Replace fluorescent fixtures with LEDs
+  - id: B
+    text: Turn off lights in unoccupied areas
+  - id: C
+    text: Install a VFD so a fan's speed matches actual demand instead of running at full speed
+  - id: D
+    text: Route boiler exhaust through a heat exchanger to preheat feedwater
+  answer: C
+- id: phil-004
+  legacy: draft-1 Q4
+  stem: In Matt's Mantra, what does "Repurpose" mean?
+  options:
+  - id: A
+    text: Selling old equipment to recover capital
+  - id: B
+    text: Capturing energy that would otherwise be wasted and putting it to a useful purpose, such as recovering waste heat
+  - id: C
+    text: Moving equipment to a different area of the facility
+  - id: D
+    text: Reducing equipment output to match the load
+  answer: B
+- id: phil-005
+  legacy: draft-1 Q5
+  stem: Why is "Replace" ranked last in Matt's Mantra?
+  options:
+  - id: A
+    text: It usually saves no energy
+  - id: B
+    text: It typically requires the highest capital cost and longest payback, so lower cost options should be pursued first
+  - id: C
+    text: It only applies to lighting
+  - id: D
+    text: Replacement equipment is less reliable than existing equipment
+  answer: B
+- id: phil-006
+  legacy: draft-1 Q6
+  stem: What is Creed's Creed regarding project value?
+  options:
+  - id: A
+    text: Cost = Benefits - Value
+  - id: B
+    text: Value = Benefits - Cost
+  - id: C
+    text: Benefit = Cost - Value
+  - id: D
+    text: Value = Cost + Benefits
+  answer: B

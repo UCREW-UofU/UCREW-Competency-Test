@@ -1,0 +1,88 @@
+# Question bank: Excel Formatting & Financial Modeling
+# See docs/AUTHORING.md for the schema. Never reuse or renumber an id.
+- id: xl-001
+  legacy: draft-1 Q19
+  stem: Which layout places the raw inputs correctly?
+  options:
+  - id: A
+    text: Layout 1, because putting every number in one formula keeps the sheet compact
+  - id: B
+    text: Layout 2, because each input sits in a bordered table with a clear label and units
+  - id: C
+    text: Layout 1, because the formula bar shows every number in one place
+  - id: D
+    text: Either layout, as long as the final answer is correct
+  answer: B
+  images:
+  - images/xl-001.png
+- id: xl-002
+  legacy: draft-1 Q20
+  stem: Cell B8 should calculate the annual energy cost from the inputs above it. Which formula follows best practice?
+  options:
+  - id: A
+    text: =45*0.746*6000*0.09
+  - id: B
+    text: =B2*B3*B4*B5
+  - id: C
+    text: =B2*0.746*B4*0.09
+  - id: D
+    text: ="45*0.746*6000*0.09"
+  answer: B
+  images:
+  - images/xl-002.png
+- id: xl-003
+  legacy: draft-1 Q21
+  stem: How should cells B2 to B5 be formatted before this sheet goes into a report?
+  options:
+  - id: A
+    text: Leave them as they are, since the decimals show precision
+  - id: B
+    text: 'B2: 182,346 B3: $16,411 B4: 91.3% B5: 1.8'
+  - id: C
+    text: 'B2: $182,346 B3: 16,411 B4: 0.91 B5: 1.847291'
+  - id: D
+    text: 'B2: 182345.68 B3: $16,411.11101 B4: 91% B5: 2'
+  answer: B
+  images:
+  - images/xl-003.png
+- id: xl-004
+  legacy: draft-1 Q22
+  stem: A calculation returns annual cost savings of 1924012.023139581. How should it appear in the report?
+  options:
+  - id: A
+    text: '1924012.023139581'
+  - id: B
+    text: $1,924,012
+  - id: C
+    text: '1.924012E+06'
+  - id: D
+    text: $1,924,012.02313958
+  answer: B
+- id: xl-005
+  legacy: draft-1 Q23
+  stem: Why should a workbook be organized so a reviewer can audit it, meaning they can trace every result back to its inputs?
+  options:
+  - id: A
+    text: It makes Excel calculate faster
+  - id: B
+    text: Clients and reviewers need to verify our savings; if they can't follow the math, errors go uncaught and the recommendation loses credibility
+  - id: C
+    text: It hides formulas so clients can't change them
+  - id: D
+    text: Auditing is only needed for projects over $100,000
+  answer: B
+- id: xl-006
+  legacy: draft-1 Q24
+  stem: A teammate's sheet has three unlabeled values in B3 to B5. What should you do?
+  options:
+  - id: A
+    text: Delete them, since unlabeled values are probably leftovers
+  - id: B
+    text: Leave them, since the formulas still work
+  - id: C
+    text: Confirm what each value represents, then add a descriptive label and units (for example, Hours per year, 8,760 hr/yr)
+  - id: D
+    text: 'Highlight them in red and keep working Part 2: Field & Analytical Execution'
+  answer: C
+  images:
+  - images/xl-006.png

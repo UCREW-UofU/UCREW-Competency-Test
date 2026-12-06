@@ -1,0 +1,10 @@
+{
+  "title": "U-CREW competency test",
+  "export_email": "creed.mccord@utah.edu",
+  "recipient_name": "Creed",
+  "email_subject_prefix": "UCREW competency results",
+  "email_domain": "utah.edu",
+  "cohorts": ["Fall 2026", "Spring 2027", "Summer 2027", "Fall 2027"],
+  "immediate_feedback": true,
+  "proficiency": { "strong": 85, "developing": 60 }
+}

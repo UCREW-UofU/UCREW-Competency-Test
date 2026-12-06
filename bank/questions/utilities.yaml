@@ -1,0 +1,132 @@
+# Question bank: Utilities Analysis (Electric & Thermal)
+# See docs/AUTHORING.md for the schema. Never reuse or renumber an id.
+- id: util-001
+  legacy: draft-1 Q32
+  stem: Which components must be analyzed on an electric utility bill?
+  options:
+  - id: A
+    text: Total dollar amount only
+  - id: B
+    text: Rate schedule, number of meters, energy use (kWh), billed and actual peak demand (kW), power factor penalties, and fixed fees
+  - id: C
+    text: Account number, billing address, and due date
+  - id: D
+    text: Total kWh only, since demand charges are fixed
+  answer: B
+- id: util-002
+  legacy: draft-1 Q33
+  stem: 'Follow up: What are those bill components used for in an assessment?'
+  options:
+  - id: A
+    text: To check that the client paid on time
+  - id: B
+    text: To build the energy baseline and calculate the unit costs ($/kWh and $/kW) that put a dollar value on each recommendation's savings
+  - id: C
+    text: To report the facility's billing errors to the utility
+  - id: D
+    text: To estimate the facility's square footage
+  answer: B
+- id: util-003
+  legacy: draft-1 Q34
+  stem: Why is the total billed cost alone not enough for energy modeling?
+  options:
+  - id: A
+    text: The total includes taxes that change every month
+  - id: B
+    text: 'It hides the cost drivers: energy, demand, and fees each respond to different measures, so one total can''t show which recommendations will save money'
+  - id: C
+    text: Utilities don't show the total on the bill
+  - id: D
+    text: Total cost is only useful for gas, not electric
+  answer: B
+- id: util-004
+  legacy: draft-1 Q35
+  stem: Which ratio gives the energy unit cost ($/kWh) used to value kWh savings?
+  options:
+  - id: A
+    text: Total bill ($) ÷ total kWh
+  - id: B
+    text: Total energy charges ($) ÷ total kWh
+  - id: C
+    text: Total kWh ÷ total energy charges ($)
+  - id: D
+    text: Total demand charges ($) ÷ total kWh
+  answer: B
+- id: util-005
+  legacy: draft-1 Q36
+  stem: What is the difference between kWh and kW charges?
+  options:
+  - id: A
+    text: kWh is the total energy used over time; kW is peak demand, the highest rate of use during a set interval (usually 15 minutes)
+  - id: B
+    text: kW is the total energy used over time; kWh is peak demand
+  - id: C
+    text: They measure the same thing in different units
+  - id: D
+    text: kWh applies to residential customers and kW applies to industrial customers
+  answer: A
+- id: util-006
+  legacy: draft-1 Q37
+  stem: Why must each electric meter at a facility be analyzed individually?
+  options:
+  - id: A
+    text: Utilities require a separate report for each meter
+  - id: B
+    text: Meters can be on different rate schedules and serve different loads, so combining them skews unit costs and hides demand reduction opportunities
+  - id: C
+    text: Combining meters doubles the total energy use
+  - id: D
+    text: Only the largest meter affects the bill
+  answer: B
+- id: util-007
+  legacy: draft-1 Q38
+  stem: What is a demand ratchet, and how does it affect savings recommendations?
+  options:
+  - id: A
+    text: A fee charged when power factor falls below 0.90
+  - id: B
+    text: A clause that sets the minimum billed kW as a percentage of a past peak, so cutting peak demand today may not lower the bill until the ratchet period expires
+  - id: C
+    text: A discount for using energy during off peak hours
+  - id: D
+    text: A yearly rate increase approved by the utility
+  answer: B
+- id: util-008
+  legacy: draft-1 Q39
+  stem: What seasonal pattern is typical for electric bills at facilities with mechanical cooling?
+  options:
+  - id: A
+    text: Flat consumption year round
+  - id: B
+    text: Higher usage during winter months
+  - id: C
+    text: Higher usage and peak demand during summer months
+  - id: D
+    text: Higher usage during spring and fall
+  answer: C
+- id: util-009
+  legacy: draft-1 Q40
+  stem: What is the difference between general service (sales) gas and transport gas, and why does it matter?
+  options:
+  - id: A
+    text: General service gas is for homes and transport gas is for industrial sites; the rates are the same
+  - id: B
+    text: With general service, the utility sells and delivers the gas on one bill; with transport, the facility buys gas from a third party and the utility bills only for delivery, so you need the supplier invoices to find the true gas cost
+  - id: C
+    text: Transport gas is delivered by truck, so it costs more than pipeline gas
+  - id: D
+    text: General service gas has no demand charges, so it can be left out of the analysis
+  answer: B
+- id: util-010
+  legacy: draft-1 Q41
+  stem: In a degree day regression (monthly energy use plotted against heating or cooling degree days), what do the intercept and slope represent?
+  options:
+  - id: A
+    text: 'Intercept: weather independent base load (process, lighting); slope: how much energy use changes per degree day'
+  - id: B
+    text: 'Intercept: peak demand; slope: power factor'
+  - id: C
+    text: 'Intercept: heating load; slope: cooling load'
+  - id: D
+    text: 'Intercept: the utility''s fixed charge; slope: the energy rate'
+  answer: A

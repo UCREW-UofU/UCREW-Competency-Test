@@ -1,0 +1,13 @@
+{
+  "welcome": {
+    "heading": "Welcome to U-CREW",
+    "body": "This test shows you what we expect every U-CREW team member to know, and shows us where our training can do better. It is open notes. Look things up the way you would on a real assessment, and mark honestly how you answered each question."
+  },
+  "updates": [
+    {
+      "date": "2026-12-06",
+      "title": "First version of the competency test is live",
+      "body": "Take it when you start, then again each semester. Your results only reach us when you email the export at the end."
+    }
+  ]
+}
