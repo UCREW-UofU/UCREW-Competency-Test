@@ -182,6 +182,9 @@ def validate(meta: dict, questions: list[dict], bank_dir: Path = BANK_DIR):
             scored += 1
             if max(lengths, key=lengths.get) == q["answer"] and sorted(lengths.values())[-1] > sorted(lengths.values())[-2]:
                 longest += 1
+                others = [v for k_, v in lengths.items() if k_ != q["answer"]]
+                if others and lengths[q["answer"]] > 1.3 * max(others):
+                    warnings.append(f"{where}: correct answer is over 30% longer than every other option; trim it or pad the others")
         if re.match(r"^\s*follow[- ]?up\b", q["stem"], re.IGNORECASE):
             warnings.append(f"{where}: stem starts with 'Follow up' but questions are drawn at random; make it stand alone")
 

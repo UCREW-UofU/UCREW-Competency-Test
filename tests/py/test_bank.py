@@ -86,6 +86,7 @@ class Validation(unittest.TestCase):
         text = "\n".join(warnings)
         self.assertIn("shuffle: false", text)
         self.assertIn("Follow up", text)
+        self.assertIn("30% longer", text)
 
     def test_hash_changes_with_content_only(self):
         q = good(1)
@@ -94,6 +95,21 @@ class Validation(unittest.TestCase):
         self.assertEqual(h, ub.question_hash({**q, "legacy": "x", "objective": "y"}, Path(".")))
         self.assertNotEqual(h, ub.question_hash({**q, "stem": "Different?"}, Path(".")))
         self.assertNotEqual(h, ub.question_hash({**q, "answer": "A"}, Path(".")))
+
+
+class PoolReportTest(unittest.TestCase):
+    def test_pool_equal_to_draw_repeats_everything(self):
+        import random
+        import pool_report as pr
+        fr = pr.simulate(pool=4, draw=4, tests=3, runs=20, rng=random.Random(1))
+        self.assertTrue(all(f == 1.0 for f in fr[0]))
+        self.assertTrue(all(f == 0.0 for f in fr[1]))
+
+    def test_large_pool_stays_mostly_new(self):
+        import random
+        import pool_report as pr
+        fr = pr.simulate(pool=33, draw=6, tests=6, runs=200, rng=random.Random(1))
+        self.assertGreaterEqual(sum(fr[5]) / len(fr[5]), 0.5)
 
 
 if __name__ == "__main__":

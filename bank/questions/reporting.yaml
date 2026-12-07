@@ -5,295 +5,295 @@
   stem: What is the primary function of the Executive Summary in an energy audit report?
   options:
   - id: A
-    text: Detail every raw calculation step and mathematical equation used in the audit.
+    text: Detail every raw calculation step and equation used in the audit, so engineers can check the work.
   - id: B
-    text: Summarize key facility profile metrics and present a high-level summary table of recommended measures, costs, savings, and payback periods for decision-makers.
+    text: Provide a complete biography of each assessment team member, including credentials and publications.
   - id: C
-    text: Provide a complete biography of the assessment team members.
+    text: List local vendor contacts and lead times for ordering the replacement parts for each measure.
   - id: D
-    text: List local vendor contact numbers for replacement parts.
-  answer: B
+    text: Summarize the facility and give decision-makers a table of measures, costs, savings, and payback.
+  answer: D
 - id: rpt-002
   legacy: draft-2 Q58
   stem: Why is the Executive Summary considered the single most critical section of an assessment report?
   options:
   - id: A
-    text: It is legally required to be notarized before utility rebates can be disbursed.
+    text: It is the only section that utilities review before they approve rebate applications.
   - id: B
-    text: Plant managers and corporate decision-makers often read only this section to decide whether to allocate capital funding.
+    text: Plant managers and executives often read only this section when deciding on funding.
   - id: C
-    text: It establishes the binding legal warranty for all recommended replacement equipment.
+    text: It is the only section that is reviewed for technical accuracy before the report is released.
   - id: D
-    text: It itemizes the daily wage rates and billable hours of the auditing engineering team.
+    text: It carries the binding warranty for the performance of all recommended equipment.
   answer: B
 - id: rpt-003
   legacy: draft-2 Q59
   stem: What information belongs in the Facility Description section, and why is it included?
   options:
   - id: A
-    text: Company identity, location, building footprint (sq ft), primary products manufactured, employee headcount, and operating schedules to establish the physical parameters and operational baseline of the site.
+    text: Company, location, building size, products, headcount, and schedules, to set the operational baseline.
   - id: B
-    text: Step-by-step mathematical proofs of motor law formulas to demonstrate engineering rigor.
+    text: Step-by-step mathematical proofs of motor affinity laws, to demonstrate engineering rigor to the client.
   - id: C
-    text: Utility rebate application guidelines and state tax codes to simplify administrative work.
+    text: Utility rebate application guidelines and state tax codes, to simplify the client's administrative work.
   - id: D
-    text: High-level breakdown of individual recommendation line-item pricing to prepare vendor bids.
+    text: A breakdown of line-item pricing for each recommendation, to prepare vendors to submit bids.
   answer: A
 - id: rpt-004
   legacy: draft-2 Q60
   stem: Why must an energy audit report include a dedicated Facility Description section?
   options:
   - id: A
-    text: To provide building blueprint specs required by municipal fire marshals.
+    text: To supply the building blueprint specifications that municipal fire marshals require for permits.
   - id: B
-    text: To establish physical and operational boundaries (square footage, schedules, production levels) so energy use can be evaluated in the proper context.
+    text: To prove to local tax authorities that the building qualifies for its commercial zoning class.
   - id: C
-    text: To prove to local tax authorities that the building qualifies for commercial zoning.
+    text: To set the site's physical and operational boundaries so energy use is judged in context.
   - id: D
-    text: To list emergency contact information for plant maintenance personnel.
-  answer: B
+    text: To list emergency contact information for plant maintenance, security, and utility staff.
+  answer: C
 - id: rpt-005
   legacy: draft-2 Q61
   stem: What is the purpose of the Process Description section, and why is it essential for industrial audits?
   options:
   - id: A
-    text: Describe the assessment team's academic background to build client trust.
+    text: To describe the assessment team's academic background and certifications to build client trust.
   - id: B
-    text: Map how raw materials move through plant operations into finished goods, identifying key energy conversion points and operational constraints along the manufacturing path.
+    text: To list the utility tariff schedules so the client can negotiate cheaper off-peak electricity rates.
   - id: C
-    text: List utility tariff schedules to negotiate cheaper off-peak electricity rates.
+    text: To itemize the facility's office supply and administrative expenses so overhead can be reduced.
   - id: D
-    text: Itemize facility office supply expenses to reduce overhead administrative costs.
-  answer: B
+    text: To map how raw materials become finished goods and show where energy is used and constrained.
+  answer: D
 - id: rpt-006
   legacy: draft-2 Q62
   stem: Why is a Process Description section necessary when auditing an industrial facility?
   options:
   - id: A
-    text: To file patent applications for unique manufacturing workflows observed on site.
+    text: To show where energy is converted, wasted, or constrained so changes don't disrupt throughput.
   - id: B
-    text: To identify where energy is converted, wasted, or constrained along the production path, ensuring recommendations don't disrupt plant throughput.
+    text: To support patent applications for unique manufacturing workflows observed during the site visit.
   - id: C
-    text: To document line-worker break schedules for human resources compliance.
+    text: To document line-worker break schedules and shift rotations for human resources compliance.
   - id: D
-    text: To evaluate raw material supplier contract pricing.
-  answer: B
+    text: To evaluate raw material supplier contracts so the client can negotiate better pricing.
+  answer: A
 - id: rpt-007
   legacy: draft-2 Q63
   stem: What belongs in the Major Consuming Equipment (MCE) section, and why is it included?
   options:
   - id: A
-    text: Office desktop equipment and breakroom microwaves to audit auxiliary energy consumption.
+    text: Office desktop computers and breakroom appliances, to audit auxiliary energy use throughout the building.
   - id: B
-    text: The largest energy-consuming equipment assets complete with ratings, operating hours, and duty cycles, focusing quality checks and baseline modeling on the systems with the greatest savings potential.
+    text: The largest energy-using equipment with ratings, hours, and duty cycles, to focus on the biggest savings.
   - id: C
-    text: Equipment the facility plans to scrap within ten years to build a capital replacement roadmap.
+    text: Equipment the facility plans to scrap within ten years, to build a capital replacement roadmap.
   - id: D
-    text: Sales and distribution fleet vehicles to calculate scope 1 transport emissions.
+    text: Sales and distribution fleet vehicles, to calculate the company's scope 1 transport emissions.
   answer: B
 - id: rpt-008
   legacy: draft-2 Q64
   stem: Why do auditors isolate Major Consuming Equipment (MCE) into its own section?
   options:
   - id: A
-    text: To focus quality checks and engineering analysis on the 20% of equipment responsible for ~80% of energy costs.
+    text: To list the equipment that qualifies for scrap metal trade-in value at end of its life.
   - id: B
-    text: To list equipment eligible for scrap metal trade-in value.
+    text: To generate preventive maintenance schedules for low-wattage office and breakroom appliances.
   - id: C
-    text: To generate maintenance schedules for low-wattage office breakroom appliances.
+    text: To focus analysis on the roughly 20% of equipment responsible for about 80% of energy costs.
   - id: D
-    text: To satisfy shipping and freight weight limitations for replacement parts.
-  answer: A
+    text: To satisfy shipping and freight weight limits when replacement parts are delivered to site.
+  answer: C
 - id: rpt-009
   legacy: draft-2 Q65
   stem: What is the role of the Best Practices section in an assessment report?
   options:
   - id: A
-    text: Highlight energy-efficient operational routines or investments the facility has already successfully implemented, reinforcing positive behavior and establishing existing baseline performance.
+    text: Itemize the penalties contractors owe the facility when recommended projects are delayed.
   - id: B
-    text: Itemize energy recommendation contractor penalties for project delays.
+    text: List safety compliance violations that were found during the on-site field walk-through.
   - id: C
-    text: List safety compliance violations found on site during the field walk-through.
+    text: Give the client personal feedback on the performance of individual maintenance staff members.
   - id: D
-    text: Provide personal feedback on facility maintenance staff performance.
-  answer: A
+    text: Highlight efficient practices the facility already follows and reinforce those good habits.
+  answer: D
 - id: rpt-010
   legacy: draft-2 Q66
   stem: Why is including a Best Practices section valuable to the client?
   options:
   - id: A
-    text: It reduces the auditing firm's professional liability insurance premiums.
+    text: It lowers the professional liability insurance premiums that the auditing firm pays each year.
   - id: B
-    text: It acknowledges existing efficient operations, reinforcing positive habits and preventing recommendations that duplicate what the site already does well.
+    text: It recognizes what the site already does well and avoids duplicating existing practices.
   - id: C
-    text: It provides a benchmark to penalize low-performing shift operators.
+    text: It provides a benchmark that managers can use to penalize low-performing shift operators.
   - id: D
-    text: It guarantees instant approval for federal clean energy grants.
+    text: It guarantees that the client's federal clean energy grant applications are approved.
   answer: B
 - id: rpt-011
   legacy: draft-2 Q67
   stem: What is the purpose of the Utility Analysis section in the report?
   options:
   - id: A
-    text: Name the project engineering team and track their field hours.
+    text: Document consumption, demand, and rate structures to set baseline unit costs ($/kWh, $/kW, $/therm).
   - id: B
-    text: Document historical energy consumption, demand trends, seasonal cost profiles, and rate structures to establish baseline unit energy costs ($/kWh, $/kW, $/Therm) used in savings calculations.
+    text: Name the project engineering team and track the hours they spent in the field on the project.
   - id: C
-    text: List emergency contact info for local utility line workers.
+    text: List emergency contact information for the local utility's line crews, dispatchers, and billing office.
   - id: D
-    text: Provide generic energy savings tips without using facility billing data.
-  answer: B
+    text: Offer generic energy savings tips that do not depend on the facility's billing data.
+  answer: A
 - id: rpt-012
   legacy: draft-2 Q68
   stem: Why is the Utility Analysis section essential before calculating any project savings?
   options:
   - id: A
-    text: It determines whether the facility can disconnect from the utility grid entirely.
+    text: It determines whether the facility could disconnect from the utility grid entirely.
   - id: B
-    text: It establishes blended unit costs ($/kWh, $/kW, $/Therm) and rate structures so financial savings accurately reflect actual billing impacts.
+    text: It tracks the carbon offset credits that the facility could resell on open markets.
   - id: C
-    text: It tracks carbon offset credits available for resale on open markets.
+    text: It sets blended unit costs ($/kWh, $/kW, $/therm) so savings reflect actual billing impacts.
   - id: D
-    text: It audits past utility bills for billing errors to claim retro-active refunds.
-  answer: B
+    text: It audits the last few years of utility bills for billing errors to claim retroactive refunds.
+  answer: C
 - id: rpt-013
   legacy: draft-2 Q69
-  stem: Who makes official decisions regarding utility tariff rate schedules, and how often should a facility review them?
+  stem: Who decides which utility rate schedule a facility is on, and how often should it be reviewed?
   options:
   - id: A
-    text: Facility maintenance technicians, who adjust rate selections monthly based on equipment usage.
+    text: The utility with the client's corporate finance team; review it yearly or after big operating changes
   - id: B
-    text: The utility company in coordination with corporate financial managers, who should review schedules annually or whenever plant operating profiles undergo major changes.
+    text: Third-party equipment vendors, who automatically select rates whenever they install new machinery
   - id: C
-    text: Third-party equipment vendors, who automatically select rates when installing new machinery.
+    text: Third-party equipment vendors, who automatically select rates when installing new machinery
   - id: D
-    text: State environmental inspectors, who assign fixed tariff rates during annual site audits.
-  answer: B
+    text: State environmental inspectors, who assign fixed tariff rates during their annual site audits
+  answer: A
 - id: rpt-014
   legacy: draft-2 Q70
   stem: What is the primary purpose of formatting energy data into specific charts (e.g., monthly kWh/kW load profiles vs. production output curves)?
   options:
   - id: A
-    text: To make the report look visually appealing for marketing materials.
+    text: To make the report look visually polished enough to reuse in marketing materials and proposals.
   - id: B
-    text: To instantly reveal seasonal baseloads, operational anomalies, peak demand spikes, and production correlations that raw billing tables mask.
+    text: To satisfy OSHA graphic representation standards that apply to industrial energy reports.
   - id: C
-    text: To satisfy mandatory OSHA graphic representation standards.
-  - id: D
     text: To estimate total facility property taxes based on physical building volume.
-  answer: B
+  - id: D
+    text: To show seasonal baseloads, anomalies, demand spikes, and production links that tables hide.
+  answer: D
 - id: rpt-015
   legacy: draft-2 Q71
   stem: What is the purpose of the Summary section within an individual Assessment Recommendation (AR)?
   options:
   - id: A
-    text: It provides a brief overview of the proposal, explaining why it saves energy and highlighting key metrics ($ savings, energy savings, cost, payback) so decision-makers understand the proposal without reading the full technical derivation.
+    text: It lists the contractor safety requirements for installing the proposed equipment on site.
   - id: B
-    text: It lists contractor safety requirements for installing the proposed equipment.
+    text: A brief overview with key metrics, so readers get the proposal without the full derivation.
   - id: C
-    text: It outlines the full 10-year depreciation schedule for tax filing purposes.
+    text: It lays out the full 10-year depreciation schedule the client will use for tax filing.
   - id: D
     text: It provides a complete history of the manufacturer who makes the replacement machinery.
-  answer: A
+  answer: B
 - id: rpt-016
   legacy: draft-2 Q72
-  stem: Which four figures must always appear in the AR Summary table, and why are they essential for client decision-making?
+  stem: Which four figures must always appear in the AR Summary table?
   options:
   - id: A
-    text: Annual cost savings ($/yr),annualenergysavings(kWh,therms,kWdemand),implementationcost($), and simple payback period (years), allowing clients to evaluate financial viability and rank projects.
+    text: Equipment weight (lbs), ambient temperature (°F), nominal line voltage (V), and operating noise level (dBA)
   - id: B
-    text: Equipment weight (lbs), ambient temperature (°F), line voltage (V), and operating noise (dBA), allowing clients to evaluate floor space constraints.
+    text: Motor power factor, utility rate escalation (%), tax rebate ID number, and equipment scrap value ($)
   - id: C
-    text: Motor power factor, utility rate escalation percentage, tax rebate ID, and scrap value ($), allowing clients to calculate net salvage worth.
+    text: Annual cost savings ($/yr), annual energy savings, implementation cost ($), and simple payback (years)
   - id: D
-    text: Total operating hours, operator wage rate, spare parts inventory cost, and shipping weight, allowing clients to calculate maintenance schedules.
-  answer: A
+    text: Total operating hours, operator wage rate ($/hr), spare parts inventory cost ($), and shipping weight (lbs)
+  answer: C
 - id: rpt-017
   legacy: draft-2 Q73
   stem: What information belongs in the Background and Current Practice section of an AR?
   options:
   - id: A
-    text: Baseline equipment counts, nameplate ratings, operating schedules, functional duties, and logged/measured field data describing current operational habits and energy waste.
-  - id: B
     text: Proposed equipment vendor quotes, freight shipping fees, and installation contractor contact lists.
+  - id: B
+    text: Twenty years of historical weather data for the facility's zip code, summarized by season.
   - id: C
-    text: Historical weather data for the past 20 years in the facility's geographic zip code.
+    text: Summaries of earlier energy audits performed at competing manufacturing facilities in the region.
   - id: D
-    text: Summaries of previous energy audits performed at competing manufacturing facilities.
-  answer: A
+    text: Baseline equipment counts, nameplate ratings, schedules, and measured field data on current practice.
+  answer: D
 - id: rpt-018
   legacy: draft-2 Q74
   stem: Why is establishing a validated baseline essential before proposing an energy efficiency modification?
   options:
   - id: A
-    text: Utility companies will not issue electric meters without a baseline report.
+    text: Utility companies will not release incentive funds until a baseline report has been filed with them.
   - id: B
-    text: Energy and cost savings are calculated strictly against current usage; without an accurate, validated baseline, savings calculations lack technical foundation and cannot be verified post-implementation.
-  - id: C
     text: Building codes require baseline documentation before minor electrical work can be performed.
+  - id: C
+    text: Savings are measured against current usage, so without a validated baseline they can't be verified later.
   - id: D
-    text: It guarantees that existing machinery can be resold at original purchase price.
-  answer: B
+    text: It guarantees that the existing machinery can be resold at close to its original purchase price.
+  answer: C
 - id: rpt-019
   legacy: draft-2 Q75
-  stem: What is the purpose of the Action section in an AR, and what makes it effective for client implementation?
+  stem: What does the Action section of an AR provide, and what makes it effective?
   options:
   - id: A
-    text: It gives explicit physical or operational instructions tailored to plant workflow that address the root cause of energy waste directly.
-  - id: B
     text: It assigns direct financial liability to facility operators for improper machinery use.
+  - id: B
+    text: It gives explicit physical or operational steps tailored to plant workflow that address root cause.
   - id: C
     text: It outlines a high-level theoretical overview of thermodynamics without prescribing physical changes.
   - id: D
     text: It requests permission from local utility boards to modify internal facility piping.
-  answer: A
+  answer: B
 - id: rpt-020
   legacy: draft-2 Q76
   stem: Why must engineering assumptions be explicitly listed in the Method section of an AR?
   options:
   - id: A
-    text: To protect the auditor from legal penalties if energy rates fluctuate.
+    text: To make the analysis transparent and repeatable so reviewers can verify or adjust the inputs.
   - id: B
-    text: To make the analysis transparent, auditable, and repeatable so reviewers or clients can verify inputs or adjust calculations if operating conditions change.
+    text: To protect the auditor from legal penalties if energy rates change after the report is issued.
   - id: C
-    text: To satisfy mandatory copyright requirements for published engineering formulas.
+    text: To satisfy copyright requirements that apply to published engineering formulas and tables.
   - id: D
-    text: To allow contractors to increase implementation quotes after contract signing.
-  answer: B
+    text: To let contractors increase their implementation quotes after the contract has been signed.
+  answer: A
 - id: rpt-021
   legacy: draft-2 Q77
   stem: Why should the Method section show governing equations and step-by-step mathematical derivations?
   options:
   - id: A
-    text: To increase total report page count and meet academic publishing standards.
+    text: To increase the total page count and meet academic publishing standards for reports.
   - id: B
-    text: To prove results are credible, enable peer-review verification, and give clients confidence in the numbers rather than relying on black-box estimates.
-  - id: C
     text: To train facility operators on how to manually perform complex energy calculations daily.
+  - id: C
+    text: To justify higher consulting fees for the auditing and engineering team's work hours.
   - id: D
-    text: To justify higher consulting fees for the auditing engineering team.
-  answer: B
+    text: To make results credible and verifiable by reviewers instead of black-box estimates.
+  answer: D
 - id: rpt-022
   legacy: draft-2 Q78
   stem: What does the Implementation section cover, and why must it account for total equipment useful life when retrofitting aging assets?
   options:
   - id: A
-    text: It details equipment costs, labor, and contingency; accounting for useful life prevents adding expensive retrofits (like VFDs) to aging machines near failure, ensuring energy savings outlive project payback.
+    text: It tracks weekly contractor work schedules so site visits don't interfere with plant production or lunch breaks.
   - id: B
-    text: It tracks weekly contractor work schedules to ensure site visits do not interfere with plant lunch breaks.
+    text: It lists national salvage scrap values so the client can estimate end-of-life disposal income for old equipment.
   - id: C
-    text: It lists national salvage scrap values to calculate end-of-life disposal income.
+    text: Equipment cost, labor, and contingency; useful life matters because a failing machine won't repay a retrofit.
   - id: D
-    text: It calculates utility company penalties incurred if installation work takes longer than 30 days.
-  answer: A
+    text: It calculates the penalties the utility company charges if installation work takes longer than 30 days.
+  answer: C
 - id: rpt-023
   legacy: draft-2 Q79
   stem: Why must an engineer evaluate existing equipment health and remaining useful life before recommending a variable frequency drive (VFD) retrofit?
   options:
   - id: A
-    text: Utility companies prohibit VFD installations on motors older than 5 years.
+    text: Utility companies prohibit VFD installations on motors that are older than five years.
   - id: B
-    text: Adding an expensive VFD to a motor near the end of its mechanical lifespan risks motor failure before the energy savings can pay off the investment.
+    text: Adding a costly VFD to a motor near the end of its life risks failure before savings repay it.
   - id: C
     text: VFDs increase the operating temperature of older motors, causing immediate insulation failure.
   - id: D
@@ -304,27 +304,27 @@
   stem: Why include an Incentives section in an AR, and how do incentives impact financial feasibility?
   options:
   - id: A
-    text: Utility rebates, grants, and tax credits lower net upfront implementation costs, shortening the simple payback period (Net Payback = (Cost − Incentives) / Annual Savings) and improving project return on investment (ROI).
+    text: 'Rebates, grants, and tax credits lower net cost and shorten payback: (Cost − Incentives) / Annual Savings.'
   - id: B
-    text: Incentives guarantee free long-term maintenance from equipment vendors.
+    text: Incentives include free long-term maintenance from equipment vendors, which lowers operating cost.
   - id: C
-    text: Incentives reduce the facility's overall property tax liability permanently.
+    text: Incentives permanently reduce the facility's property tax liability, which raises project returns.
   - id: D
-    text: Incentives allow facilities to bypass local environmental permitting checks.
+    text: Incentives let facilities bypass local environmental permitting checks, which shortens installation time.
   answer: A
 - id: rpt-025
   legacy: draft-2 Q81
   stem: Why is presenting Net Simple Payback (factoring in utility incentives) more compelling to a client than Gross Payback?
   options:
   - id: A
-    text: It artificially inflates projected energy savings to make the project look better.
+    text: It shows the true out-of-pocket cost and the actual time to recover it, lowering perceived risk.
   - id: B
-    text: It shows the true out-of-pocket capital requirement and actual time needed to recover net investment dollars, lowering perceived financial risk.
+    text: It artificially inflates the projected energy savings so the project looks better to the client.
   - id: C
-    text: It eliminates the need for facility managers to get corporate board approval.
+    text: It eliminates the need for facility managers to get corporate board approval for the project.
   - id: D
-    text: It waives local sales tax on all project equipment purchases.
-  answer: B
+    text: It waives local sales tax on all of the project's equipment purchases and installation labor.
+  answer: A
 - id: rpt-026
   legacy: draft-2 Q82
   stem: How is simple payback calculated?
@@ -343,121 +343,119 @@
   stem: What are the key financial limitations of relying solely on simple payback to evaluate energy projects?
   options:
   - id: A
-    text: It ignores the time value of money, cash flows after the payback point, equipment useful life, ongoing maintenance costs, and future utility rate escalation.
+    text: It overstates long-term project profitability because it over-counts inflation in savings.
   - id: B
-    text: It overstates long-term project profitability by over-counting inflation.
+    text: It ignores the time value of money, post-payback cash flow, equipment life, and rate escalation.
   - id: C
-    text: It cannot be calculated if utility rates contain demand charges.
+    text: It cannot be calculated when the utility rates contain demand charges or ratchets.
   - id: D
-    text: It is valid only for projects with implementation costs under $10,000.
-  answer: A
+    text: It is only valid for small projects whose implementation cost is under $10,000 in total.
+  answer: B
 - id: rpt-028
   legacy: draft-2 Q84
-  stem: |-
-    Why does every AR start with a Summary, and who is the primary target audience?
-    Context: An industrial plant operates three heat-shrink tunnels. Field logging shows operators leave Tunnel 1 idling in standby mode for 2 hours per day because warm-up takes 20--30 minutes.
+  stem: Why does every AR start with a Summary, and who is it written for?
   options:
   - id: A
-    text: It is written primarily for corporate executives and plant managers who need a concise summary of proposed actions, energy savings, turnkey costs, and payback periods to make investment decisions.
+    text: It is written for equipment vendors, who use it to submit raw equipment pricing bids quickly.
   - id: B
-    text: It is written for equipment vendors to provide raw equipment pricing bids.
+    text: It is written for line operators, who use it to follow their daily equipment cleanup routines.
   - id: C
-    text: It is written for line operators to guide daily equipment cleanup routines.
+    text: It is written for corporate executives and plant managers, who use it to decide on the investment.
   - id: D
-    text: It is written for local building inspectors to verify code compliance.
-  answer: A
+    text: It is written for local building inspectors, who use it to verify code compliance on site.
+  answer: C
 - id: rpt-029
   legacy: draft-2 Q85
-  stem: 'For the Heat-Shrink Tunnel AR, summary results show: $1,630/yr cost savings, 20,300 kWh/yr energy savings, $4,800 implementation cost, and 2.9 years payback. How does this summary enable effective client decision-making?'
+  stem: An AR for an industrial plant's heat-shrink tunnels reports $1,630/yr cost savings, 20,300 kWh/yr energy savings, a $4,800 implementation cost, and a 2.9 year payback. How does this summary help the client decide?
   options:
   - id: A
-    text: It allows the client to instantly evaluate project viability and rank it against competing capital projects.
+    text: It provides the exact wire gauge and breaker sizes needed for the electrical installation.
   - id: B
-    text: It provides the exact wire gauge needed for electrical installation.
+    text: It guarantees that equipment maintenance costs will drop to zero after installation.
   - id: C
-    text: It guarantees that equipment maintenance costs will drop to zero.
+    text: It automatically secures project financing from commercial lending banks at preferred rates.
   - id: D
-    text: It automatically secures financing from commercial lending banks.
-  answer: A
+    text: It lets the client quickly judge viability and rank the project against other projects.
+  answer: D
 - id: rpt-030
   legacy: draft-2 Q86
-  stem: How did the engineering team distinguish 'operating' minutes from 'standby' minutes during current transformer (CT) logging of Tunnel 1?
+  stem: A plant has three heat-shrink tunnels. A current transformer (CT) logger recorded Tunnel 1 at 1-minute intervals and shows two distinct amp draw bands. How did the engineers separate operating minutes from standby minutes?
   options:
   - id: A
-    text: By reviewing plant operator shift sign-in sheets.
+    text: By classifying any minute above 40 A as operating, since standby drew only about 2.7 A.
   - id: B
-    text: 'CT logger data at 1-minute intervals showed two distinct amp draw bands: ~2.7 A during standby (idle heat) and ~48 A during active heating; any minute exceeding 40 A was classified as operating.'
+    text: By comparing the amp readings with the operators' shift sign-in sheets and production logs.
   - id: C
-    text: By measuring the surface temperature of heat-shrink film exiting the tunnel.
+    text: By measuring the surface temperature of the heat-shrink film as it exits the tunnel each shift.
   - id: D
-    text: By recording noise level changes with a sound level meter.
-  answer: B
+    text: By recording changes in noise level near the tunnel with a handheld sound level meter.
+  answer: A
 - id: rpt-031
   legacy: draft-2 Q86a
-  stem: Refer to the CT logger graph. Between hour (bottom axis) 5000 and 7500 the amprange (right axis) ranges because..
+  stem: Refer to the CT logger graph for a heat-shrink tunnel. Between hours 5,000 and 7,500 the amp readings range widely, from near 0 A up to about 50 A. What best explains this?
   options:
   - id: A
-    text: Operating, because the tunnel is powered on
+    text: The tunnel sat in standby for the whole period, since every reading is below the 40 A threshold
   - id: B
-    text: Standby, because the draw is below the 40 A threshold
+    text: The tunnel was powered on and operating, so its draw swung widely as it ran
   - id: C
-    text: Short cycling
+    text: The CT sensor was faulty and recorded random values during this period
   - id: D
-    text: Operating, because power is on
-  answer: A
+    text: The tunnel was powered off and the logger was only picking up noise
+  answer: B
   images:
   - images/rpt-031.png
 - id: rpt-032
   legacy: draft-2 Q86b
-  stem: The flat line from hour 7500 to 17500 likely shows
+  stem: On the same CT logger graph, the readings sit on a perfectly flat line at about 49.5 A from hour 7,500 to 17,500. What does this most likely show?
   options:
   - id: A
-    text: Constant use
+    text: The tunnel was powered off, so the logger recorded only background noise
   - id: B
-    text: Powered off
+    text: The tunnel was idling in standby between production runs the whole time
   - id: C
-    text: A faulty CT sensor
+    text: A stuck or faulty CT sensor, since real equipment draw varies slightly
   - id: D
-    text: Broken boiler
+    text: The tunnel cycled normally between active heating and standby throughout
   answer: C
   images:
   - images/rpt-031.png
 - id: rpt-033
   legacy: draft-2 Q87
-  stem: Why does this recommendation propose an automated pre-heat control schedule rather than instructing operators to manually switch off tunnels?
+  stem: Operators leave a heat-shrink tunnel idling in standby because warm-up takes 20 to 30 minutes. Why does the AR propose an automated pre-heat schedule instead of just telling operators to switch the tunnels off?
   options:
   - id: A
     text: Operators frequently ignore verbal instructions, and manual switches break under heavy daily use.
   - id: B
-    text: Operators leave tunnels idling because warm-up takes 20--30 minutes; an automated pre-heat timer ensures tunnels reach operating temperature before production shifts begin, removing the operational incentive to idle.
+    text: Automated timers qualify for much higher utility rebates than manual operational changes do.
   - id: C
-    text: Automated timers qualify for higher utility rebates than manual operational changes.
+    text: Repeated manual switching creates voltage surges that damage the heating elements over time.
   - id: D
-    text: Manual switching creates high voltage surges that damage heating elements.
-  answer: B
+    text: A pre-heat timer has the tunnel hot when production starts, so operators don't need to idle it.
+  answer: D
 - id: rpt-034
   legacy: draft-2 Q88
-  stem: 'Using report parameters (2 hr/day reduction, 333 days/yr, 15.8 kW running draw, scaling factor 1.932 for Tunnels 2 & 3), verify the annual energy savings calculation:'
+  stem: A heat-shrink tunnel AR assumes 2 hr/day of idle time removed, 333 operating days/yr, a 15.8 kW running draw, and a 1.932 scaling factor that extends the result to Tunnels 2 and 3. Which calculation gives the annual energy savings?
   options:
   - id: A
-    text: Savings = 2 hr/day × 333 days/yr × 15.8 kW × 1.932 = 20,332 kWh/yr
-  - id: B
     text: Savings = 2 hr/day × 333 days/yr × 15.8 kW = 10,523 kWh/yr
+  - id: B
+    text: Savings = 2 hr/day × 333 days/yr × 15.8 kW × 1.932 ≈ 20,330 kWh/yr
   - id: C
     text: Savings = 2 hr/day × 365 days/yr × 15.8 kW × 1.932 = 22,284 kWh/yr
   - id: D
     text: Savings = 2 hr/day × 333 days/yr × 15.8 kW ÷ 1.932 = 5,447 kWh/yr
-  answer: A
+  answer: B
 - id: rpt-035
   legacy: draft-2 Q89
-  stem: If the local electric utility offers a $1,000 incentive rebate for installing pre-heat controls on the tunnels, what is the revised simple payback period?
+  stem: A heat-shrink tunnel AR shows a $4,800 implementation cost and $1,630/yr in savings. The utility offers a $1,000 rebate for the pre-heat controls. What is the revised simple payback?
   options:
   - id: A
-    text: Payback = $4,800 / $1,630/yr = 2.94 years
+    text: Payback = $4,800 / ($1,630/yr) = 2.94 years
   - id: B
-    text: Payback = ($4,800 − $1,000)/($1,630/yr) = 2.33 years
+    text: Payback = ($4,800 + $1,000) / ($1,630/yr) = 3.56 years
   - id: C
-    text: Payback = ($4,800 + $1,000)/($1,630/yr) = 3.56 years
+    text: Payback = $1,000 / ($1,630/yr) = 0.61 years
   - id: D
-    text: Payback = $1,000/($1,630/yr) = 0.61 years
-  answer: B
+    text: Payback = ($4,800 − $1,000) / ($1,630/yr) = 2.33 years
+  answer: D

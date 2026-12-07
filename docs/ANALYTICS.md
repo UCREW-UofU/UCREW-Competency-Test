@@ -1,5 +1,17 @@
 # Loading results into Excel
 
+## Quick start (first time)
+
+```bash
+git clone https://github.com/UCREW-UofU/UCREW-Competency-Test.git && cd UCREW-Competency-Test
+pip install -r requirements.txt
+mkdir -p analytics/inbox           # git-ignored: save student emails and .json files here
+python analytics/ingest.py analytics/inbox
+# opens nothing by itself: open analytics/UCREW_Competency_Results.xlsx in Excel
+```
+
+Until a student emails a result there is nothing to load. To see the workbook with fake data first, use "Try it with fake data" below.
+
 ## The routine
 
 1. Students email you their results (a `.json` attachment, and a backup code in the email body).
@@ -20,6 +32,21 @@ Run it as often as you like. A test already in the workbook (same attempt id) is
 attachment plus the pasted code from the same email counts once. Unreadable files are listed and skipped;
 the rest are still loaded. Use `--workbook path.xlsx` to keep the workbook elsewhere.
 
+## Send a student their history back
+
+If a student clears their browser data, rebuild their history file from the workbook and email it to them:
+
+```bash
+python analytics/export_history.py --list                 # who is in the workbook
+python analytics/export_history.py "jane.doe"             # name, email or part of either
+python analytics/export_history.py --all                  # everyone, one file each
+```
+
+Files land in `analytics/exports/` (git-ignored) as `ucrew-history_<email name>.json`. The student signs in, opens
+**Full stats → Restore from file**, and picks the file. The site only accepts a file whose email matches the signed-in student.
+Restored tests show scores and per-area results; the full question-by-question review needs the original question text,
+so older tests whose questions changed show a "reworded since" note.
+
 ## What is in the workbook
 
 | Sheet | Use it to |
@@ -29,7 +56,7 @@ the rest are still loaded. Use `--workbook path.xlsx` to keep the workbook elsew
 | **Progress** | See accuracy by test number: test 1 is each student's baseline, later tests show change. The best view for "did training work?" |
 | **Student Progress** | See each student's first vs latest test and their latest result by area. |
 | **Item Analysis** | Find questions that are too hard, too easy, or keyed wrong, and which wrong options students pick. |
-| **Attempts**, **Responses** | Raw data: one row per test, one row per answer. |
+| **Attempts**, **Responses** | Raw data: one row per test, one row per answer (including the option order the student saw). |
 
 Every number outside the two raw sheets is a live Excel formula over them. The first sheets are rebuilt each run,
 so copy anything you want to keep to your own sheet (your own sheets are never touched).
@@ -56,6 +83,11 @@ cohort, test number, area, correct and how-answered columns).
 python analytics/make_sample_data.py analytics/sample --students 30
 python analytics/ingest.py analytics/sample --workbook analytics/sample.xlsx
 ```
+
+## Cohorts
+
+Each student's cohort comes from the roster (`roster/roster.csv`), so it is the same on every test. The **By Cohort** sheet and the
+cohort filter use it. Demo-account results are skipped unless you pass `--include-demo`.
 
 ## Privacy
 

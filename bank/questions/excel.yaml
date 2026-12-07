@@ -5,13 +5,13 @@
   stem: Which layout places the raw inputs correctly?
   options:
   - id: A
-    text: Layout 1, because putting every number in one formula keeps the sheet compact
+    text: Layout 1, because keeping every number inside one formula keeps the sheet compact
   - id: B
-    text: Layout 2, because each input sits in a bordered table with a clear label and units
+    text: Layout 2, because each input sits in a labeled table with units and can be audited
   - id: C
-    text: Layout 1, because the formula bar shows every number in one place
+    text: Layout 2, because it uses fewer cells and the sheet looks cleaner on a printout
   - id: D
-    text: Either layout, as long as the final answer is correct
+    text: Layout 1, because the formula bar lets a reviewer see every number in one place
   answer: B
   images:
   - images/xl-001.png
@@ -20,14 +20,14 @@
   stem: Cell B8 should calculate the annual energy cost from the inputs above it. Which formula follows best practice?
   options:
   - id: A
-    text: =45*0.746*6000*0.09
-  - id: B
     text: =B2*B3*B4*B5
+  - id: B
+    text: =B2*B3*B4*0.09
   - id: C
-    text: =B2*0.746*B4*0.09
+    text: =45*0.746*6000*0.09
   - id: D
-    text: ="45*0.746*6000*0.09"
-  answer: B
+    text: =B2*0.746*B4*B5
+  answer: A
   images:
   - images/xl-002.png
 - id: xl-003
@@ -35,14 +35,14 @@
   stem: How should cells B2 to B5 be formatted before this sheet goes into a report?
   options:
   - id: A
-    text: Leave them as they are, since the decimals show precision
+    text: 'B2: 182,345.68 | B3: $16,411.11101 | B4: 91% | B5: 2'
   - id: B
-    text: 'B2: 182,346 B3: $16,411 B4: 91.3% B5: 1.8'
+    text: 'B2: $182,346 | B3: 16,411 | B4: 0.91 | B5: 1.847291'
   - id: C
-    text: 'B2: $182,346 B3: 16,411 B4: 0.91 B5: 1.847291'
+    text: 'B2: 182,346 | B3: $16,411 | B4: 91.3% | B5: 1.8'
   - id: D
-    text: 'B2: 182345.68 B3: $16,411.11101 B4: 91% B5: 2'
-  answer: B
+    text: 'B2: 182,346 | B3: $16,411 | B4: 0.913427 | B5: 1.847291'
+  answer: C
   images:
   - images/xl-003.png
 - id: xl-004
@@ -50,39 +50,39 @@
   stem: A calculation returns annual cost savings of 1924012.023139581. How should it appear in the report?
   options:
   - id: A
-    text: '1924012.023139581'
+    text: 1,924,012.0231
   - id: B
     text: $1,924,012
   - id: C
-    text: '1.924012E+06'
+    text: '1.92E+06'
   - id: D
-    text: $1,924,012.02313958
+    text: $1924012.02
   answer: B
 - id: xl-005
   legacy: draft-1 Q23
   stem: Why should a workbook be organized so a reviewer can audit it, meaning they can trace every result back to its inputs?
   options:
   - id: A
-    text: It makes Excel calculate faster
+    text: Reviewers need to verify our savings; if they can't follow the math, errors go uncaught
   - id: B
-    text: Clients and reviewers need to verify our savings; if they can't follow the math, errors go uncaught and the recommendation loses credibility
+    text: It makes the workbook recalculate faster, which matters on large models with many tabs
   - id: C
-    text: It hides formulas so clients can't change them
+    text: It hides the formulas so clients cannot change the calculations by accident
   - id: D
-    text: Auditing is only needed for projects over $100,000
-  answer: B
+    text: Auditing is only required for projects with a total value over $100,000
+  answer: A
 - id: xl-006
   legacy: draft-1 Q24
   stem: A teammate's sheet has three unlabeled values in B3 to B5. What should you do?
   options:
   - id: A
-    text: Delete them, since unlabeled values are probably leftovers
+    text: Delete them, since unlabeled values are most likely leftovers from an old draft
   - id: B
-    text: Leave them, since the formulas still work
+    text: Leave them as they are, since the formulas still produce the right answer
   - id: C
-    text: Confirm what each value represents, then add a descriptive label and units (for example, Hours per year, 8,760 hr/yr)
+    text: Highlight them in red and move on, leaving the explanation for the report author
   - id: D
-    text: 'Highlight them in red and keep working Part 2: Field & Analytical Execution'
-  answer: C
+    text: Confirm what each value represents, then add a label and units (for example, hr/yr)
+  answer: D
   images:
   - images/xl-006.png

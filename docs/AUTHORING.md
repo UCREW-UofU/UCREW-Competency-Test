@@ -36,12 +36,17 @@ Only these keys are allowed (typos are caught by the validator).
 - **Editing a question is fine.** Every question has a content hash (wording, options, answer, images).
   When you change one, results are recorded as a new *version*; the workbook keeps old and new apart.
   A pure typo fix creates a new version too, which is harmless.
-- **Make options similar in length.** In the first draft the correct answer is the longest option in
-  81% of questions, so students can score well by guessing the longest. The validator warns about this.
+- **Make options similar in length, and vary where the answer sits.** The validator warns when the correct option is the
+  longest in more than 40% of questions, or is over 30% longer than every other option. Keep the answer letter spread
+  across A-D in the file too.
+- **Write enough questions.** Each area needs about `5 x draw + draw/2` active questions so that a student's 6th test is
+  still half new. `python tools/pool_report.py` shows the gap per area.
 - **Each question must stand alone.** Questions are drawn at random, so avoid "Follow up:" or "the same diagram".
   If a question needs a figure, attach it to that question.
 - **Don't refer to other options** ("all of the above", "A and B"). If you must, set `shuffle: false`.
   Otherwise options are shuffled per student, and letters shown on screen differ from the ids in the file.
+  The same applies to figures with letters printed on them (email drafts A-D, diagrams): set `shuffle: false` and put the
+  answer in the matching position.
 - **Images:** put PNGs in `bank/images/` named after the question (`util-011.png`; several: `-a`, `-b`).
   Keep them under about 1400 px wide.
 - Plain text only. Line breaks inside a stem are kept.

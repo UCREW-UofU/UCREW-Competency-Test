@@ -5,40 +5,40 @@
   stem: What is a Load Factor, and how is it calculated?
   options:
   - id: A
-    text: Load Factor = Peak kW / Average kW; a low factor indicates constant, predictable energy usage.
+    text: Load Factor = Peak kW / Average kW; a low factor means demand is constant and predictable throughout the day.
   - id: B
-    text: Load Factor = Average kW / Peak kW; a low factor indicates erratic, spiky demand peaks, pointing to strong opportunities for load staggering or demand management.
+    text: Load Factor = Real Power (kW) / Apparent Power (kVA); a low factor means inductive motor losses are high.
   - id: C
-    text: Load Factor = Real Power (kW) / Apparent Power (kVA); a low factor indicates inductive motor losses.
-  - id: D
     text: Load Factor = Total kWh / Operating Hours; a high factor indicates high energy waste during non-operational hours.
-  answer: B
+  - id: D
+    text: Load Factor = Average kW / Peak kW; a low factor means erratic, spiky demand and load staggering opportunities.
+  answer: D
 - id: load-002
   legacy: draft-2 Q37
   stem: Why is Load Factor an important metric in facility energy management?
   options:
   - id: A
-    text: It determines the power quality and harmonics present in the electrical grid.
+    text: It measures the power quality and harmonic distortion present on the facility's electrical service lines.
   - id: B
-    text: It identifies how efficiently energy capacity is utilized, where a low load factor highlights high demand peaks that drive up demand charges and signal opportunities for load staggering.
+    text: It shows how efficiently capacity is used; a low load factor reveals peaks that drive demand charges.
   - id: C
     text: It directly measures reactive power losses in inductive equipment like motors and transformers.
   - id: D
-    text: It indicates the total volume of compressed air wasted by systemic distribution leaks.
+    text: It indicates the volume of compressed air lost to leaks across the distribution system each year.
   answer: B
 - id: load-003
   legacy: draft-2 Q38
   stem: What does a low load factor suggest?
   options:
   - id: A
-    text: The facility has smooth, continuous energy consumption with little variance throughout the operating day.
+    text: The facility has erratic, spiky demand peaks, pointing to load staggering or demand management.
   - id: B
-    text: The electrical system is operating at near-perfect efficiency with zero reactive power losses.
+    text: The facility has smooth, continuous energy consumption with little variance throughout the operating day.
   - id: C
-    text: The facility experiences erratic, spiky demand peaks, pointing to strong opportunities for load staggering or demand management.
+    text: The electrical system is running at near-perfect efficiency with no reactive power losses at all.
   - id: D
     text: The plant's air compressors are running under constant load without idling or unloading.
-  answer: C
+  answer: A
 - id: load-004
   legacy: draft-2 Q39
   stem: What is Power Factor, and why does it matter?
@@ -48,7 +48,7 @@
   - id: B
     text: Power Factor is the difference between apparent power and reactive power; low power factor causes phase imbalance across three-phase systems.
   - id: C
-    text: Power Factor is the ratio of real power (kW) to apparent power (kVA); low power factor (<0.90) indicates inductive motor losses, causing utility surcharges that can be mitigated with capacitor banks.
+    text: Power Factor is the ratio of real power (kW) to apparent power (kVA); a low value means inductive losses and utility surcharges.
   - id: D
     text: Power Factor is the percentage of compressed air lost to leaks; low power factor increases motor operating temperature.
   answer: C
@@ -57,50 +57,50 @@
   stem: What is an end-use breakdown in a facility energy audit?
   options:
   - id: A
-    text: A summary of total monthly utility invoices divided by square footage.
+    text: A split of total energy use by system or equipment (e.g., HVAC, lighting, compressed air, process heat).
   - id: B
-    text: A detailed categorization of total energy consumption assigned to specific systems, processes, or equipment (e.g., HVAC, lighting, compressed air, process heat).
+    text: A summary of total monthly utility cost divided by the facility's square footage and production output.
   - id: C
-    text: A calculation of the peak electrical demand measured in kilowatts (kW) during peak operating hours.
+    text: A calculation of peak electrical demand (kW) measured during the facility's peak operating hours.
   - id: D
-    text: A report tracking carbon emissions produced strictly by backup generation units.
-  answer: B
+    text: A report tracking carbon emissions from backup generators and other on-site combustion sources.
+  answer: A
 - id: load-006
   legacy: draft-2 Q41
   stem: How is an end-use breakdown typically established during an energy audit?
   options:
   - id: A
-    text: By inspecting utility meters at the facility property line once per year.
+    text: By reading the main utility meter at the property line once a year and dividing by floor area.
   - id: B
-    text: By reviewing facility water consumption logs and submetering main incoming sewer lines.
+    text: By reviewing facility water consumption logs and submetering the main incoming sewer line.
   - id: C
-    text: By combining submetering, temporary loggers, field equipment nameplate inventories, runtime schedules, and engineering calculations.
+    text: By asking equipment operators to estimate what percentage of the electric bill their machines use.
   - id: D
-    text: By asking equipment operators to estimate their daily electricity usage percentages.
-  answer: C
+    text: By combining submetering, loggers, nameplate inventories, runtime schedules, and calculations.
+  answer: D
 - id: load-007
   legacy: draft-2 Q42
   stem: Why is an end-use breakdown valuable during facility quality checks and energy audits?
   options:
   - id: A
-    text: It automates utility bill payment and negotiates lower energy unit rates.
+    text: It automates utility bill payment and negotiates lower unit rates with the supplier.
   - id: B
-    text: It guarantees compliance with local building codes without requiring physical site visits.
+    text: It pinpoints the biggest energy-using systems so audit effort goes where savings are greatest.
   - id: C
-    text: It provides clear quality check prioritization by pinpointing the highest energy-consuming systems so audit efforts focus on areas with the greatest potential savings.
+    text: It guarantees compliance with local building codes without requiring any physical site visits.
   - id: D
     text: It replaces the need for power factor correction equipment in inductive motor systems.
-  answer: C
+  answer: B
 - id: load-008
   legacy: draft-2 Q43
   stem: What are the primary end-use energy categories typically found in commercial buildings?
   options:
   - id: A
-    text: Space heating, space cooling, interior/exterior lighting, ventilation, water heating, and plug loads.
-  - id: B
     text: Compressed air, process steam, high-voltage substations, and heavy manufacturing conveyor drives.
-  - id: C
+  - id: B
     text: Raw material processing, hydraulic pressing, high-temp heat treating, and logistics fleet charging.
+  - id: C
+    text: Space heating, space cooling, lighting, ventilation, water heating, and plug loads.
   - id: D
-    text: 'Refrigerant reclamation, cooling tower water blowdown, and emergency diesel generation. ## System-Specific Technical Audits'
-  answer: A
+    text: Refrigerant reclamation, cooling tower water blowdown, and emergency diesel generation.
+  answer: C

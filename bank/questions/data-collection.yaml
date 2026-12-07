@@ -5,89 +5,89 @@
   stem: What is data collection in the context of an energy assessment?
   options:
   - id: A
-    text: Reviewing the facility's financial statements after the site visit
+    text: Reviewing the facility's financial statements and capital plans before the site visit
   - id: B
-    text: Collecting key information on site from the facility manager or measuring parameters with instruments
+    text: Researching the utility rebates available for the facility's location and equipment
   - id: C
-    text: Researching utility rebates available in the facility's area online
+    text: Writing the savings calculations and payback estimate for each recommendation
   - id: D
-    text: Writing the savings calculations for each recommendation
-  answer: B
+    text: Gathering key information on site from facility staff or measuring with instruments
+  answer: D
 - id: data-002
   legacy: draft-1 Q26
   stem: 'You have limited time at a 50 hp air compressor. Rank these data points from highest to lowest priority for a savings calculation: W) actual power draw (amps or kW), X) annual operating hours, Y) nameplate model number, Z) color of the compressor housing.'
   options:
   - id: A
-    text: W and X (tied), then Y, then Z
+    text: Y and Z (tied), then W, then X
   - id: B
     text: Y, then Z, then W and X (tied)
   - id: C
-    text: Z, then W, then X, then Y
-  - id: D
     text: X, then Z, then Y, then W
-  answer: A
+  - id: D
+    text: W and X (tied), then Y, then Z
+  answer: D
 - id: data-003
   legacy: draft-1 Q27
   stem: Which tool would you use to measure the electrical current drawn by equipment over several days?
   options:
   - id: A
-    text: Current transducer (CT) logger
+    text: Handheld infrared (IR) thermal camera
   - id: B
-    text: Infrared (IR) thermal camera
+    text: Handheld lux/fc light meter
   - id: C
-    text: Light (lux/fc) meter
+    text: Current transducer (CT) logger
   - id: D
-    text: Ultrasonic leak detector
-  answer: A
+    text: Handheld ultrasonic leak detector
+  answer: C
 - id: data-004
   legacy: draft-1 Q28
   stem: An assessor wants to measure surface heat loss from an uninsulated oven wall. Which tool is best suited?
   options:
   - id: A
-    text: Light meter
-  - id: B
-    text: Current transducer logger
-  - id: C
-    text: Ultrasonic leak detector
-  - id: D
     text: Infrared (IR) thermal camera
-  answer: D
+  - id: B
+    text: Handheld light (lux/fc) meter
+  - id: C
+    text: Current transducer (CT) logger
+  - id: D
+    text: Handheld ultrasonic leak detector
+  answer: A
 - id: data-005
   legacy: draft-1 Q29
   stem: Why is field data collection critical even when engineering assumptions could be made?
   options:
   - id: A
-    text: Assumptions are never allowed in IIAC reports
+    text: Assumptions are not permitted in any assessment report submitted to a client
   - id: B
-    text: Measured data anchors the baseline, so savings estimates are accurate and defensible to the client
+    text: Measured data anchors the baseline so savings are accurate and defensible
   - id: C
-    text: Field data is only needed when the client asks for it
+    text: Field data is only worth collecting when the client specifically asks for it
   - id: D
-    text: Collecting data lets you skip the utility bill analysis
+    text: Collecting field data lets you skip the utility bill analysis entirely
   answer: B
 - id: data-006
   legacy: draft-1 Q30
   stem: Which set of data points should you collect for nearly every piece of energy using equipment, regardless of type?
   options:
   - id: A
-    text: Rated power (nameplate hp or kW), actual load (amps or kW), and operating hours or schedule
+    text: Purchase price, installation date, warranty status, and service contract details
   - id: B
-    text: Purchase price, installation date, and warranty status
+    text: Manufacturer, serial number, cabinet color, and the equipment's physical dimensions
   - id: C
-    text: Manufacturer, color, and serial number
+    text: Rated power (nameplate hp or kW), actual load (amps or kW), and operating hours
   - id: D
-    text: Room square footage, number of nearby employees, and lighting level
-  answer: A
+    text: Room square footage, number of nearby employees, and ambient lighting level
+  answer: C
 - id: data-007
   legacy: draft-1 Q31
   stem: For a recommendation targeting runtime reduction of an electric process heater, which data points are most critical?
   options:
   - id: A
-    text: Building square footage and roof thermal resistance
+    text: Building square footage, roof thermal resistance, and window area
   - id: B
-    text: Number of office employees on each shift
+    text: Number of office employees on each shift and their start times
   - id: C
-    text: Facility water consumption and sewer rates
+    text: Facility water consumption and the applicable sewer rate schedule
   - id: D
-    text: Heater power draw (kW) and operating hours or schedule
+    text: Heater power draw (kW) and its current operating hours and weekly schedule
   answer: D

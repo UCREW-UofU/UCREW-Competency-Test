@@ -5,40 +5,40 @@
   stem: Which components must be analyzed on an electric utility bill?
   options:
   - id: A
-    text: Total dollar amount only
+    text: Total amount due, account number, billing address, payment due date, and late-payment history
   - id: B
-    text: Rate schedule, number of meters, energy use (kWh), billed and actual peak demand (kW), power factor penalties, and fixed fees
+    text: Total kWh and the total dollar amount only, since demand charges and fees are fixed
   - id: C
-    text: Account number, billing address, and due date
+    text: Rate schedule, number of meters, kWh, billed and actual kW demand, power factor penalties, and fixed fees
   - id: D
-    text: Total kWh only, since demand charges are fixed
-  answer: B
+    text: Energy use (kWh) and the rate schedule only, since demand and power factor are billed separately by the utility
+  answer: C
 - id: util-002
   legacy: draft-1 Q33
-  stem: 'Follow up: What are those bill components used for in an assessment?'
+  stem: What are the electric bill components (rate schedule, kWh, kW demand, penalties, fixed fees) used for in an assessment?
   options:
   - id: A
-    text: To check that the client paid on time
+    text: Confirming that the client has paid every bill on time and is not carrying an unpaid balance
   - id: B
-    text: To build the energy baseline and calculate the unit costs ($/kWh and $/kW) that put a dollar value on each recommendation's savings
+    text: Finding billing errors to dispute with the utility and recover past charges
   - id: C
-    text: To report the facility's billing errors to the utility
+    text: Estimating the facility's square footage and occupancy from its energy intensity
   - id: D
-    text: To estimate the facility's square footage
-  answer: B
+    text: Building the energy baseline and the unit costs ($/kWh, $/kW) that value the savings
+  answer: D
 - id: util-003
   legacy: draft-1 Q34
   stem: Why is the total billed cost alone not enough for energy modeling?
   options:
   - id: A
-    text: The total includes taxes that change every month
+    text: Energy, demand, and fees respond to different measures, so one total hides what saves money
   - id: B
-    text: 'It hides the cost drivers: energy, demand, and fees each respond to different measures, so one total can''t show which recommendations will save money'
+    text: The total includes taxes and surcharges that change every month, so it cannot be trusted
   - id: C
-    text: Utilities don't show the total on the bill
+    text: Utilities report the total only after fixed fees are removed, so it understates real cost
   - id: D
-    text: Total cost is only useful for gas, not electric
-  answer: B
+    text: Total cost is only useful for gas accounts, because electric bills carry no fixed charges at all
+  answer: A
 - id: util-004
   legacy: draft-1 Q35
   stem: Which ratio gives the energy unit cost ($/kWh) used to value kWh savings?
@@ -57,76 +57,76 @@
   stem: What is the difference between kWh and kW charges?
   options:
   - id: A
-    text: kWh is the total energy used over time; kW is peak demand, the highest rate of use during a set interval (usually 15 minutes)
+    text: kWh is the highest rate of use in an interval; kW is the total energy used over a month
   - id: B
-    text: kW is the total energy used over time; kWh is peak demand
+    text: kWh is total energy over time; kW is peak demand, the highest rate of use in an interval
   - id: C
-    text: They measure the same thing in different units
+    text: They measure the same quantity, but kW is used for gas and kWh for electricity
   - id: D
-    text: kWh applies to residential customers and kW applies to industrial customers
-  answer: A
+    text: kWh charges apply to residential accounts and kW charges apply to industrial accounts
+  answer: B
 - id: util-006
   legacy: draft-1 Q37
   stem: Why must each electric meter at a facility be analyzed individually?
   options:
   - id: A
-    text: Utilities require a separate report for each meter
+    text: Utilities require a separate assessment report to be filed for every meter on the account
   - id: B
-    text: Meters can be on different rate schedules and serve different loads, so combining them skews unit costs and hides demand reduction opportunities
+    text: Adding the meters together double-counts the energy used by equipment that is shared
   - id: C
-    text: Combining meters doubles the total energy use
+    text: Only the largest meter is billed for demand, so the smaller meters can safely be ignored
   - id: D
-    text: Only the largest meter affects the bill
-  answer: B
+    text: Meters can have different rate schedules and loads, so combining them skews unit costs
+  answer: D
 - id: util-007
   legacy: draft-1 Q38
   stem: What is a demand ratchet, and how does it affect savings recommendations?
   options:
   - id: A
-    text: A fee charged when power factor falls below 0.90
+    text: A surcharge applied whenever power factor falls below 0.90, which capacitor banks can eliminate
   - id: B
-    text: A clause that sets the minimum billed kW as a percentage of a past peak, so cutting peak demand today may not lower the bill until the ratchet period expires
+    text: A discount on energy charges for shifting use to off-peak hours, which reduces savings
   - id: C
-    text: A discount for using energy during off peak hours
+    text: A clause setting minimum billed kW from a past peak, so cutting peak now may not lower the bill
   - id: D
-    text: A yearly rate increase approved by the utility
-  answer: B
+    text: A scheduled yearly rate increase that raises the value of every savings recommendation
+  answer: C
 - id: util-008
   legacy: draft-1 Q39
   stem: What seasonal pattern is typical for electric bills at facilities with mechanical cooling?
   options:
   - id: A
-    text: Flat consumption year round
-  - id: B
-    text: Higher usage during winter months
-  - id: C
     text: Higher usage and peak demand during summer months
+  - id: B
+    text: Flat consumption year-round, with no seasonal change
+  - id: C
+    text: Higher usage and peak demand during winter months
   - id: D
-    text: Higher usage during spring and fall
-  answer: C
+    text: Higher usage and peak demand during spring and fall
+  answer: A
 - id: util-009
   legacy: draft-1 Q40
   stem: What is the difference between general service (sales) gas and transport gas, and why does it matter?
   options:
   - id: A
-    text: General service gas is for homes and transport gas is for industrial sites; the rates are the same
+    text: General service is the residential tariff and transport is the industrial tariff, but both use the same unit cost for savings
   - id: B
-    text: With general service, the utility sells and delivers the gas on one bill; with transport, the facility buys gas from a third party and the utility bills only for delivery, so you need the supplier invoices to find the true gas cost
+    text: 'General service: the utility sells and delivers the gas. Transport: you buy from a supplier, so you need those invoices'
   - id: C
-    text: Transport gas is delivered by truck, so it costs more than pipeline gas
+    text: Transport gas arrives by truck instead of pipeline, so its delivery charges are the only cost that needs to be analyzed
   - id: D
-    text: General service gas has no demand charges, so it can be left out of the analysis
+    text: General service gas has no commodity charge, so only the supplier invoices for transport gas matter in the analysis
   answer: B
 - id: util-010
   legacy: draft-1 Q41
   stem: In a degree day regression (monthly energy use plotted against heating or cooling degree days), what do the intercept and slope represent?
   options:
   - id: A
-    text: 'Intercept: weather independent base load (process, lighting); slope: how much energy use changes per degree day'
+    text: 'Intercept: the facility''s peak demand; slope: its average power factor'
   - id: B
-    text: 'Intercept: peak demand; slope: power factor'
+    text: 'Intercept: energy used for heating; slope: energy used for cooling'
   - id: C
-    text: 'Intercept: heating load; slope: cooling load'
+    text: 'Intercept: the utility''s fixed monthly charge; slope: the energy rate per kWh'
   - id: D
-    text: 'Intercept: the utility''s fixed charge; slope: the energy rate'
-  answer: A
+    text: 'Intercept: weather-independent base load; slope: energy change per degree day'
+  answer: D

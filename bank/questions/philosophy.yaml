@@ -18,53 +18,53 @@
   stem: A plant's air compressors run overnight and on weekends even though production is shut down. Which recommendation best fits "Turn Off"?
   options:
   - id: A
-    text: Install a high efficiency compressor
+    text: Install a high-efficiency compressor with a variable speed drive
   - id: B
-    text: Shut the compressors down during non production hours
+    text: Shut the compressors down during non-production hours
   - id: C
-    text: Lower the system pressure from 110 psi to 95 psi
+    text: Lower the system pressure setpoint from 110 psi to 95 psi
   - id: D
-    text: Use compressor waste heat to warm the warehouse
+    text: Use compressor waste heat to warm the adjacent warehouse
   answer: B
 - id: phil-003
   legacy: draft-1 Q3
   stem: Which recommendation best fits "Turn Down"?
   options:
   - id: A
-    text: Replace fluorescent fixtures with LEDs
+    text: Install a VFD so the fan speed follows actual airflow demand
   - id: B
-    text: Turn off lights in unoccupied areas
+    text: Replace the existing fluorescent fixtures with new LED fixtures
   - id: C
-    text: Install a VFD so a fan's speed matches actual demand instead of running at full speed
+    text: Switch off lighting in unoccupied storage areas on a timer
   - id: D
-    text: Route boiler exhaust through a heat exchanger to preheat feedwater
-  answer: C
+    text: Route boiler exhaust through an economizer to preheat feedwater
+  answer: A
 - id: phil-004
   legacy: draft-1 Q4
   stem: In Matt's Mantra, what does "Repurpose" mean?
   options:
   - id: A
-    text: Selling old equipment to recover capital
+    text: Selling retired equipment to recover some of the original capital cost
   - id: B
-    text: Capturing energy that would otherwise be wasted and putting it to a useful purpose, such as recovering waste heat
+    text: Moving existing equipment to a different area of the facility
   - id: C
-    text: Moving equipment to a different area of the facility
+    text: Capturing wasted energy, such as waste heat, and putting it to use
   - id: D
-    text: Reducing equipment output to match the load
-  answer: B
+    text: Reducing equipment output so it better matches the actual load
+  answer: C
 - id: phil-005
   legacy: draft-1 Q5
   stem: Why is "Replace" ranked last in Matt's Mantra?
   options:
   - id: A
-    text: It usually saves no energy
+    text: Replacement equipment is generally less reliable than existing equipment
   - id: B
-    text: It typically requires the highest capital cost and longest payback, so lower cost options should be pursued first
+    text: It only applies to lighting and other small electrical loads
   - id: C
-    text: It only applies to lighting
+    text: It requires a utility rebate before any savings are possible
   - id: D
-    text: Replacement equipment is less reliable than existing equipment
-  answer: B
+    text: It typically has the highest capital cost and the longest payback period
+  answer: D
 - id: phil-006
   legacy: draft-1 Q6
   stem: What is Creed's Creed regarding project value?

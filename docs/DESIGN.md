@@ -16,9 +16,8 @@ It is **not** a grading tool, and cheating is out of scope (open notes by design
 | Students **export and email** results | Works without any server. Keeps student data off the public repo. | Depends on students sending it. The home screen nags until they confirm, and the results screen makes it the main action. Someone (Creed) is the ingest step. |
 | Export = downloaded `.json` + a compressed code in the email body | `mailto:` links cannot attach files. The body code is a backup if the attachment is forgotten. | The code needs about 1.6 KB of URL; if a test ever outgrows common mail-client limits the link drops the code and asks for the attachment. |
 | Grading in the browser, answer keys shipped with the page | No server needed; open notes anyway. | Anyone can read the answers. The bank is public. Fine for this purpose. |
-| History kept in browser storage, with backup/restore | No accounts or passwords to manage. | Per-device; cleared if the browser data is cleared. Backup file mitigates. |
-| Self-entered identity (name, @utah.edu email, cohort) | No passwords or SSO required. | Not authenticated. Fine for an ungraded test. Email domain is checked. |
-| No password login (the sketch showed one) | Storing credentials adds risk for no benefit here. | Anyone on the same browser profile can see the history. |
+| History kept in browser localStorage, one namespace per student, with backup/restore | Tiny (about 6 tests over two years is a few hundred KB at most), no server. | Per-device; cleared if the browser data is cleared. `analytics/export_history.py` rebuilds a restore file from the workbook. |
+| Fixed username/password roster, checked in the browser (see [ROSTER.md](ROSTER.md)) | Adds friction between students and ties history to the right person, with no IT involvement. Cohort comes from the roster. | Friction, not security: public site and repo, so a guessed password opens that student's data. |
 | Per-question self-report: knew it / looked it up / guessed | Makes open-notes data interpretable. | One extra tap per question. |
 | Per-area proficiency instead of a single score | Points to what to learn next. | Overall score is still shown as "x of y". |
 | Immediate feedback after each answer | The test doubles as teaching. | Students can't skip back to change an answer. Configurable (`immediate_feedback`). |
@@ -29,7 +28,7 @@ It is **not** a grading tool, and cheating is out of scope (open notes by design
 ## Known limits
 
 - With about 30 students per semester, small differences are noise.
-- Cohort is chosen from a list in `site/config.json`; keep the list current.
+- Cohort comes from the roster; keep `roster/roster.csv` current.
 - Item Analysis shows picks for options A-D only (all current questions have four).
 - The recipient email is in `site/config.json`, so it is public.
 
