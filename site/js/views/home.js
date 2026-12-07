@@ -46,7 +46,8 @@ export function renderHome(ctx) {
               h("span", { class: "recent-score" }, `${o.correct} of ${o.n}`),
               a.sentAt ? h("span", { class: "tag tag-ok" }, "Sent") : h("a", { class: "tag tag-warn", href: `#/results/${a.id}` }, "Not sent"));
           }))
-      : h("p", { class: "empty" }, "No tests yet. Your results will show up here."),
+      : [h("p", { class: "empty" }, "No tests yet. Your results will show up here."),
+         h("p", { class: "fine" }, "Taken the test before on another computer? ", h("a", { href: "#/stats" }, "Restore your history"), ".")],
     h("div", { class: "panel-foot" },
       h("a", { class: "btn", href: "#/stats" }, "Full stats")),
   );

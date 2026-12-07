@@ -1,6 +1,7 @@
 import { h, mount } from "./ui/dom.js";
 import { createStorage } from "./core/storage.js";
-import { renderSetup } from "./views/setup.js";
+import { renderLogin } from "./views/login.js";
+import { loadSession, saveSession, clearSession } from "./core/auth.js";
 import { renderHome } from "./views/home.js";
 import { renderTest } from "./views/test.js";
 import { renderResults } from "./views/results.js";
@@ -9,18 +10,40 @@ import { renderReview } from "./views/review.js";
 
 const root = document.getElementById("main");
 const bar = document.getElementById("bar");
-const storage = createStorage();
 let cleanups = [];
 
 const ctx = {
   root,
-  storage,
+  storage: null, // created at sign-in, one namespace per student
   bank: null,
   config: null,
   content: null,
+  roster: null,
   navigate: (hash) => { location.hash = hash; },
   onLeave: (fn) => cleanups.push(fn),
+  onSignedIn(profile, keep) {
+    saveSession(profile, keep);
+    useStudent(profile);
+    goHome();
+  },
 };
+
+// Changing the hash fires "hashchange" (which calls route); only call route directly when it won't.
+function goHome() {
+  if (location.hash === "#/home") route();
+  else location.hash = "#/home";
+}
+
+function useStudent(profile) {
+  ctx.storage = createStorage(undefined, profile.sid);
+  ctx.storage.saveProfile(profile); // the roster is the source of truth for name, email and cohort
+}
+
+function signOut() {
+  clearSession();
+  ctx.storage = null;
+  goHome();
+}
 
 async function loadJson(url) {
   const res = await fetch(url, { cache: "no-cache" });
@@ -29,13 +52,13 @@ async function loadJson(url) {
 }
 
 function drawBar() {
-  const profile = storage.getProfile();
+  const profile = ctx.storage && ctx.storage.getProfile();
   mount(bar,
     h("a", { class: "brand", href: "#/home", "aria-label": "U-CREW competency test home" },
       h("span", { class: "brand-mark" }, "U-CREW"), h("span", { class: "brand-name" }, "Competency test")),
     profile && h("div", { class: "who" },
       h("span", null, profile.name), h("span", { class: "who-cohort" }, profile.cohort),
-      h("a", { href: "#/setup" }, "Edit details")),
+      h("button", { class: "linkbtn", type: "button", onclick: signOut }, "Sign out")),
   );
 }
 
@@ -43,16 +66,11 @@ function route() {
   cleanups.forEach((fn) => fn());
   cleanups = [];
   const [, name = "home", arg] = (location.hash || "#/home").split("/");
-  const profile = storage.getProfile();
   drawBar();
-  if (!storage.persistent) {
-    // Private browsing: history can't be kept between visits.
-  }
-  const needsProfile = name !== "setup";
-  if (needsProfile && !profile) return renderSetup(ctx);
+  if (!ctx.storage) return renderLogin(ctx);
+  const storage = ctx.storage;
 
   switch (name) {
-    case "setup": renderSetup(ctx); break;
     case "test": renderTest(ctx); break;
     case "results": renderResults(ctx, arg); break;
     case "stats": renderStats(ctx); break;
@@ -68,8 +86,9 @@ function route() {
 
 async function boot() {
   try {
-    [ctx.bank, ctx.config, ctx.content] = await Promise.all([
+    [ctx.bank, ctx.config, ctx.content, ctx.roster] = await Promise.all([
       loadJson("data/bank.json"), loadJson("config.json"), loadJson("content/updates.json"),
+      loadJson("roster.json").catch(() => ({ entries: [] })),
     ]);
   } catch (err) {
     drawBar();
@@ -80,6 +99,8 @@ async function boot() {
       h("p", { class: "fine" }, String(err.message || err))));
     return;
   }
+  const session = loadSession();
+  if (session) useStudent(session);
   window.addEventListener("hashchange", route);
   route();
 }

@@ -1,10 +1,11 @@
 // Everything a student sees about their own history lives in this browser's
 // localStorage. Nothing is sent anywhere until they email the export.
 
-const KEYS = {
-  profile: "ucrew.profile.v1",
-  attempts: "ucrew.attempts.v1",
-  progress: "ucrew.progress.v1",
+// Each signed-in student gets their own namespace, so two people sharing a computer
+// never see each other's history.
+const keysFor = (ns) => {
+  const p = ns ? `ucrew.${ns}.` : "ucrew.";
+  return { profile: `${p}profile.v1`, attempts: `${p}attempts.v1`, progress: `${p}progress.v1` };
 };
 
 function memoryBackend() {
@@ -16,7 +17,8 @@ function memoryBackend() {
   };
 }
 
-export function createStorage(backend) {
+export function createStorage(backend, ns = "") {
+  const KEYS = keysFor(ns);
   let store = backend;
   let persistent = true;
   if (!store) {
@@ -76,7 +78,12 @@ export function createStorage(backend) {
     /** Merge a backup into this browser. Returns how many attempts were new. */
     restore(doc) {
       if (!doc || doc.kind !== "ucrew-history" || !Array.isArray(doc.attempts)) {
-        throw new Error("That file is not a U-CREW history backup.");
+        throw new Error("That file is not a U-CREW history file.");
+      }
+      const me = read(KEYS.profile, null);
+      const owner = doc.profile && doc.profile.email ? String(doc.profile.email).toLowerCase() : null;
+      if (me && owner && owner !== String(me.email).toLowerCase()) {
+        throw new Error("That history file belongs to a different student.");
       }
       const existing = read(KEYS.attempts, []);
       const have = new Set(existing.map((a) => a.id));

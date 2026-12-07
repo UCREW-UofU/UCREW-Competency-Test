@@ -1,19 +1,37 @@
-"""End-to-end smoke test: a student sets up, takes a full test, sees results, exports,
-and reviews history. Requires: pip install playwright && playwright install chromium.
+"""End-to-end smoke test with a real browser.
 
-Usage: python tests/e2e/smoke.py [base_url] [screenshot_dir]
-(Serve site/ first, e.g. `python -m http.server 8765 --directory site`.)
+A student signs in, takes a full test, exports, signs out; a second student shares the
+browser; then the first student's browser data is wiped and the history file made by
+analytics/export_history.py brings everything back.
+
+Requires: pip install playwright && playwright install chromium
+Usage: python tests/e2e/smoke.py [screenshot_dir]
+Builds its own throwaway copy of the site (own bank, own test roster) so it never touches site/roster.json.
 """
+import functools
+import http.server
 import json
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
+import threading
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8765"
-SHOTS = Path(sys.argv[2]) if len(sys.argv) > 2 else None
-DL_DIR = Path(sys.argv[3]) if len(sys.argv) > 3 else Path("/tmp/e2e-downloads")
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "analytics"))
+import ucrew_bank  # noqa: E402
+
+SHOTS = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+TMP = Path(tempfile.mkdtemp(prefix="ucrew-e2e-"))
+SITE = TMP / "site"
+DL = TMP / "downloads"
+USERS = [("Student Test", "Student.Test@utah.edu", "Fall 2026", "stest", "alpha-beta-gamma-11"),
+         ("Other Person", "other@utah.edu", "Spring 2027", "other", "delta-echo-fox-22")]
 
 
 def shot(page, name):
@@ -22,8 +40,31 @@ def shot(page, name):
         page.screenshot(path=str(SHOTS / f"{name}.png"), full_page=True)
 
 
+def serve():
+    shutil.copytree(ROOT / "site", SITE, ignore=shutil.ignore_patterns("data", "roster.json"))
+    ucrew_bank.build(out_dir=SITE / "data")
+    csv_path = TMP / "roster.csv"
+    csv_path.write_text("name,email,cohort,username,password\n" + "\n".join(",".join(u) for u in USERS) + "\n")
+    subprocess.run([sys.executable, str(ROOT / "tools/build_roster.py"), str(csv_path), "--out", str(SITE / "roster.json")],
+                   check=True, capture_output=True)
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+    handler = functools.partial(Quiet, directory=str(SITE))
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, f"http://127.0.0.1:{srv.server_address[1]}"
+
+
+def sign_in(page, user, password, keep=False):
+    page.fill("#f-user", user)
+    page.fill("#f-pass", password)
+    if keep:
+        page.check("#f-keep")
+    page.click("button:has-text('Sign in')")
+
+
 def take_test(page, answer_correct_every=2):
-    """Answer every question; get every `answer_correct_every`-th one right by reading the bank."""
     bank = page.evaluate("fetch('data/bank.json').then(r => r.json())")
     answers = {q["id"]: q["answer"] for q in bank["questions"]}
     page.click("text=Take test")
@@ -41,8 +82,6 @@ def take_test(page, answer_correct_every=2):
         if n == 0:
             shot(page, "02-test-selected")
         page.click("text=Check answer")
-        if n == 0:
-            shot(page, "03-test-feedback")
         n += 1
         page.click("#next")
     page.wait_for_selector(".prof")
@@ -50,8 +89,9 @@ def take_test(page, answer_correct_every=2):
 
 
 def main():
-    DL_DIR.mkdir(parents=True, exist_ok=True)
+    DL.mkdir(parents=True, exist_ok=True)
     errors = []
+    srv, base = serve()
     with sync_playwright() as p:
         browser = p.chromium.launch()
         ctx = browser.new_context(accept_downloads=True, viewport={"width": 1100, "height": 800})
@@ -59,70 +99,110 @@ def main():
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("console", lambda m: m.type == "error" and errors.append(m.text))
 
-        page.goto(BASE + "/index.html")
-        page.wait_for_selector("form")
-        shot(page, "00-setup")
-        # validation
-        page.fill("#f-name", "Test Student")
-        page.fill("#f-email", "student@gmail.com")
-        page.select_option("#f-cohort", "Fall 2026")
-        page.click("text=Continue")
-        assert "utah.edu" in page.inner_text(".form-error"), "domain validation should fire"
-        page.fill("#f-email", "Student.Test@utah.edu")
-        page.click("text=Continue")
+        # --- sign in
+        page.goto(base + "/index.html")
+        page.wait_for_selector("#f-user")
+        shot(page, "00-signin")
+        sign_in(page, "stest", "not-the-password")
+        page.wait_for_selector(".form-error:has-text('match')")
+        shot(page, "00b-signin-wrong")
+        sign_in(page, " STEST ", "alpha-beta-gamma-11")
         page.wait_for_selector(".home-grid")
+        assert "Student Test" in page.inner_text(".who") and "Fall 2026" in page.inner_text(".who")
         shot(page, "01-home")
 
+        # --- first test, export
         n = take_test(page)
-        print("answered", n, "questions")
-        page.wait_for_selector(".prof")
         shot(page, "04-results")
         assert page.locator(".prof-row").count() == 8
-
         with page.expect_download() as dl:
             page.click("text=Download results file")
-        path = DL_DIR / dl.value.suggested_filename
+        path = DL / dl.value.suggested_filename
         dl.value.save_as(path)
         data = json.loads(path.read_text())
-        assert data["schema"] == 1 and data["email"] == "student.test@utah.edu" and len(data["answers"]) == n
+        assert data["email"] == "student.test@utah.edu" and data["cohort"] == "Fall 2026" and len(data["answers"]) == n
+        assert all(len(a["o"]) == 4 for a in data["answers"]), "option order is exported"
         mail = page.get_attribute("a:has-text('Open email')", "href")
-        assert mail.startswith("mailto:creed.mccord@utah.edu?subject="), mail
-        print("mailto length", len(mail))
-        code = page.inner_text("details textarea") if page.locator("details textarea").count() else ""
-        page.click("details summary")
-        code = page.input_value("details textarea")
-        assert "BEGIN UCREW RESULTS" in code
-        (DL_DIR / "code.txt").write_text(code)
+        print("mailto length", len(mail), "(limit 1900)")
+        assert mail.startswith("mailto:creed.mccord@utah.edu?subject=") and "BEGIN%20UCREW%20RESULTS" in mail, "code fits in the mail link"
         page.click("text=I sent it")
         page.wait_for_selector("text=Results sent")
-        shot(page, "05-results-sent")
-
         page.click("text=Review answers")
         page.wait_for_selector(".rv")
         shot(page, "06-review")
-        page.click("text=Back to stats")
-        page.wait_for_selector(".data")
-        shot(page, "07-stats")
-        page.goto(BASE + "/index.html#/home")
-        page.wait_for_selector(".recent")
-        shot(page, "08-home-after")
 
-        # second test: history is used so unseen questions are preferred
-        n2 = take_test(page, answer_correct_every=1)
-        page.wait_for_selector(".prof")
+        # --- shared computer: second student sees nothing of the first
+        page.click("text=Sign out")
+        page.wait_for_selector("#f-user")
+        sign_in(page, "other", "delta-echo-fox-22")
+        page.wait_for_selector(".home-grid")
+        assert "No tests yet" in page.inner_text(".panel-side"), "history is per student"
+        assert "Other Person" in page.inner_text(".who")
+        page.click("text=Sign out")
+        sign_in(page, "stest", "alpha-beta-gamma-11", keep=True)
+        page.wait_for_selector(".recent")
+        assert page.locator(".recent li").count() == 1, "first student's history is still there"
+        page.reload()
+        page.wait_for_selector(".recent")  # kept signed in
+
+        # --- ingest -> history file, using the real analytics scripts
+        wb = TMP / "results.xlsx"
+        subprocess.run([sys.executable, str(ROOT / "analytics/ingest.py"), str(path), "--workbook", str(wb)], check=True, capture_output=True)
+        out = TMP / "history"
+        subprocess.run([sys.executable, str(ROOT / "analytics/export_history.py"), "student.test", "--workbook", str(wb), "--out", str(out)],
+                       check=True, capture_output=True)
+        hist = out / "ucrew-history_student.test.json"
+        assert hist.exists()
+
+        # --- student clears browser data, signs back in, restores
+        page.evaluate("localStorage.clear(); sessionStorage.clear()")
+        page.reload()
+        page.wait_for_selector("#f-user")
+        sign_in(page, "stest", "alpha-beta-gamma-11")
+        page.wait_for_selector(".home-grid")
+        assert "No tests yet" in page.inner_text(".panel-side")
+        page.click("text=Restore your history")
+        page.wait_for_selector("#restore", state="attached")
+        page.set_input_files("#restore", str(hist))
+        page.wait_for_selector("text=Restored 1 new test")
+        page.wait_for_selector(".data")
+        assert "1 test completed" in page.inner_text(".lede")
+        shot(page, "07-stats-restored")
+        page.click(".recent a >> nth=0")
+        page.wait_for_selector(".rv")
+        assert page.locator(".rv .rv-opts li").count() >= n * 2, "review shows the original choices"
+        assert page.locator(".rv .tag:has-text('Sent')").count() == 0
+
+        # a different student's file is refused
+        page.click("text=Sign out")
+        sign_in(page, "other", "delta-echo-fox-22")
+        page.wait_for_selector(".home-grid")
+        page.goto(base + "/index.html#/stats")
+        page.wait_for_selector("#restore", state="attached")
+        page.set_input_files("#restore", str(hist))
+        page.wait_for_selector("text=different student")
+
+        # --- second test: restored history steers the draw toward unseen questions
+        page.click("text=Sign out")
+        sign_in(page, "stest", "alpha-beta-gamma-11")
+        page.wait_for_selector(".home-grid")
+        take_test(page, answer_correct_every=1)
         shot(page, "09-results-2")
-        page.goto(BASE + "/index.html#/stats")
+        page.goto(base + "/index.html#/stats")
         page.wait_for_selector(".data")
         shot(page, "10-stats-2tests")
 
-        # mobile layout
         mob = browser.new_context(viewport={"width": 390, "height": 800}).new_page()
-        mob.goto(BASE + "/index.html")
-        mob.wait_for_selector("form")
-        shot(mob, "11-mobile-setup")
+        mob.goto(base + "/index.html")
+        mob.wait_for_selector("#f-user")
+        shot(mob, "11-mobile-signin")
         browser.close()
+    srv.shutdown()
     assert not errors, errors
-    print("OK; downloads in", DL_DIR)
+    print("OK")
 
 
-main()
+try:
+    main()
+finally:
+    shutil.rmtree(TMP, ignore_errors=True)

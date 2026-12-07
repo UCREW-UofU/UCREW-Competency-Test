@@ -52,7 +52,8 @@ def main():
                     flag = rnd.choices("klg", weights=[5, 3, 2] if ok else [2, 3, 4])[0]
                     answers.append({"q": q["id"], "h": question_hash(q), "s": sid,
                                     "c": q["answer"] if ok else rnd.choice(wrong), "ok": int(ok), "f": flag,
-                                    "t": rnd.randint(8, 90) + (40 if flag == "l" else 0)})
+                                    "t": rnd.randint(8, 90) + (40 if flag == "l" else 0),
+                                    "o": "".join(rnd.sample([o["id"] for o in q["options"]], len(q["options"])))})
             obj = {"schema": 1, "app": "ucrew-competency-test", "attempt_id": str(uuid.UUID(int=rnd.getrandbits(128))),
                    "name": f"Sample Student {i:02d}", "email": f"student{i:02d}@utah.edu", "cohort": cohort,
                    "started_at": (when - dt.timedelta(minutes=25)).isoformat() + "Z", "submitted_at": when.isoformat() + "Z",

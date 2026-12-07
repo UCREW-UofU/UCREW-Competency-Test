@@ -33,7 +33,7 @@ ATTEMPT_HEADERS = ["Attempt ID", "Name", "Email", "Cohort", "Attempt #", "Starte
                    "Bank version", "Questions", "Correct", "Accuracy", "Source", "Ingested (UTC)"]
 RESPONSE_HEADERS = ["Attempt ID", "Email", "Cohort", "Attempt #", "Submitted (UTC)", "Area ID", "Area",
                     "Question ID", "Version", "Current version?", "Chosen", "Correct answer", "Correct",
-                    "How answered", "Seconds", "Question"]
+                    "How answered", "Seconds", "Question", "Option order"]
 
 FONT = "Arial"
 CRIMSON = "B30000"
@@ -90,6 +90,7 @@ def load_store(path: Path) -> Store:
                 "chosen": r.get("Chosen"), "correct_answer": r.get("Correct answer") or "",
                 "correct": int(r.get("Correct") or 0), "how": r.get("How answered") or "",
                 "seconds": r.get("Seconds"), "stem": r.get("Question") or "",
+                "order": r.get("Option order") or "",
             })
     return store
 
@@ -292,12 +293,13 @@ def _responses(ws, responses, by_id, attempt_no, titles, bank):
             r["attempt_id"], a["email"], a["cohort"], attempt_no[r["attempt_id"]], _dtnaive(a["submitted"]),
             r["section_id"], titles.get(r["section_id"], r["section_id"]), r["question_id"], r["hash"], current,
             r["chosen"], r["correct_answer"], r["correct"], r["how"], r["seconds"], r["stem"],
+            r.get("order", ""),
         ])
     for row in range(2, ws.max_row + 1):
         ws.cell(row=row, column=5).number_format = DATETIME
     ws.freeze_panes = "A2"
     ws.auto_filter.ref = f"A1:{L(len(RESPONSE_HEADERS))}{max(2, ws.max_row)}"
-    _widths(ws, [38, 28, 12, 9, 17, 15, 34, 12, 10, 10, 9, 10, 9, 13, 9, 70])
+    _widths(ws, [38, 28, 12, 9, 17, 15, 34, 12, 10, 10, 9, 10, 9, 13, 9, 70, 12])
 
 
 def _section_summary(ws, sections, parts, cohorts, max_attempt):

@@ -11,7 +11,7 @@ const answers = test.items.map((it, i) => {
   const qq = qmap.get(it.qid);
   const wrong = qq.options.find((o) => o.id !== qq.answer).id;
   const ok = i % 3 !== 0;
-  return { q: it.qid, h: it.h, s: it.s, c: ok ? qq.answer : wrong, ok, f: "klg"[i % 3], t: 15 + i };
+  return { q: it.qid, h: it.h, s: it.s, c: ok ? qq.answer : wrong, ok, f: "klg"[i % 3], t: 15 + i, order: it.order };
 });
 const attempt = { id: process.argv[2] || "fixture-attempt-1", startedAt: "2026-12-06T16:00:00.000Z",
   submittedAt: "2026-12-06T16:25:00.000Z", bankVersion: bank.version, answers };

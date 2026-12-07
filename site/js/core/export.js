@@ -22,7 +22,8 @@ export function buildExport(profile, attempt) {
     submitted_at: attempt.submittedAt,
     bank_version: attempt.bankVersion,
     // q = question id, h = question content hash, s = section, c = chosen option id,
-    // ok = correct (1/0), f = k(new)/l(ooked up)/g(uessed), t = seconds on question
+    // ok = correct (1/0), f = k(new)/l(ooked up)/g(uessed), t = seconds on question,
+    // o = the order the options were shown in (option ids joined, e.g. "CABD")
     answers: attempt.answers.map((a) => ({
       q: a.q,
       h: a.h,
@@ -31,6 +32,7 @@ export function buildExport(profile, attempt) {
       ok: a.ok ? 1 : 0,
       f: a.f,
       t: a.t,
+      o: Array.isArray(a.order) ? a.order.join("") : "",
     })),
   };
 }

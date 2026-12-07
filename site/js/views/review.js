@@ -17,15 +17,17 @@ export function renderReview(ctx, id) {
   const draw = () => {
     const shown = attempt.answers.map((a, i) => [a, i]).filter(([a]) => !onlyMissed || !a.ok);
     mount(list, shown.length ? shown.map(([a, i]) => {
-      const snap = a.snap;
+      const snap = a.snap || { stem: a.q, options: [], answer: "", images: [], explanation: "" };
       const byId = new Map(snap.options.map((x) => [x.id, x]));
+      const detail = snap.options.length > 0;
       return h("li", { class: `rv ${a.ok ? "rv-ok" : "rv-miss"}`, value: i + 1 },
         h("p", { class: "rv-area" }, titles.get(a.s) || a.s, " ", h("span", { class: `tag ${a.ok ? "tag-ok" : "tag-warn"}` }, a.ok ? "Correct" : "Missed"),
           a.f && h("span", { class: "tag" }, FLAG_LABEL[a.f])),
         h("p", { class: "rv-stem" }, snap.stem),
         snap.images && snap.images.length > 0 && h("div", { class: `figs figs-${snap.images.length}` },
           snap.images.map((src) => h("a", { href: `data/${src}`, target: "_blank", rel: "noopener" }, h("img", { src: `data/${src}`, alt: "Figure for this question" })))),
-        h("ul", { class: "rv-opts" }, a.order.map((oid, k) => {
+        !detail && h("p", { class: "fine" }, "This question has been reworded since you answered it, so the original choices aren't available."),
+        detail && h("ul", { class: "rv-opts" }, (a.order && a.order.length ? a.order : snap.options.map((x) => x.id)).map((oid, k) => {
           const opt = byId.get(oid);
           const isAns = oid === snap.answer, isPick = oid === a.c;
           return h("li", { class: `${isAns ? "is-correct" : ""} ${isPick && !isAns ? "is-wrong" : ""}` },

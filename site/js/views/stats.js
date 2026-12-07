@@ -56,10 +56,10 @@ export function renderStats(ctx) {
               }))
             : h("p", { class: "empty" }, "Nothing yet."))),
       h("div", { class: "backup" },
-        h("h2", null, "Back up your history"),
-        h("p", { class: "fine" }, "Your history lives in this browser. Save a backup to move it to another computer or keep it safe if you clear your browser data."),
+        h("h2", null, "Back up or restore your history"),
+        h("p", { class: "fine" }, "Your history lives in this browser. If you clear your browser data or switch computers it will be empty. Restore it from a backup you saved, or ask Creed for your history file and restore that."),
         h("div", { class: "actions" },
           h("button", { class: "btn", onclick: () => download(`ucrew-history_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(storage.backup())) }, "Download backup"),
-          h("label", { class: "btn", for: "restore" }, "Restore backup"), restore, note)),
+          h("label", { class: "btn", for: "restore" }, "Restore from file"), restore, note)),
       h("div", { class: "actions" }, h("a", { class: "btn quiet", href: "#/home" }, "Back to home"))));
 }

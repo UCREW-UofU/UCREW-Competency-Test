@@ -266,6 +266,9 @@ def load_compiled(bank_dir: Path = BANK_DIR) -> dict:
                 "section": q["_section"],
                 "stem": q["stem"].strip(),
                 "answer": q["answer"],
+                "options": [{"id": o["id"], "text": str(o["text"]).strip()} for o in q["options"]],
+                "images": list(q.get("images") or []),
+                "explanation": q.get("explanation") or "",
             }
             for q in questions
         },

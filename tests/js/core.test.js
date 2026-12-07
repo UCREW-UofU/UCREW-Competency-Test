@@ -6,6 +6,11 @@ import { assembleTest, seenCounts } from "../../site/js/core/assemble.js";
 import { scoreBySection, overall, level, sectionHistory, aggregate } from "../../site/js/core/stats.js";
 import { buildExport, encodeCode, decodeCode, buildMailto, wrapCode, exportFilename, CODE_BEGIN } from "../../site/js/core/export.js";
 import { createStorage } from "../../site/js/core/storage.js";
+import { signIn } from "../../site/js/core/auth.js";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const opts = (...ids) => ids.map((id) => ({ id, text: `opt ${id}` }));
 const q = (id, s, extra = {}) => ({ id, h: "h" + id, s, stem: id, options: opts("A", "B", "C", "D"), answer: "B", status: "active", ...extra });
@@ -101,7 +106,8 @@ test("export: normalizes email, drops snapshots, keeps compact answers", () => {
   assert.equal(e.email, "test.student@utah.edu");
   assert.equal(e.answers.length, 3);
   assert.equal(JSON.stringify(e).includes("SHOULD NOT LEAK"), false);
-  assert.deepEqual(Object.keys(e.answers[0]), ["q", "h", "s", "c", "ok", "f", "t"]);
+  assert.deepEqual(Object.keys(e.answers[0]), ["q", "h", "s", "c", "ok", "f", "t", "o"]);
+  assert.equal(e.answers[0].o, "A", "option order travels with the answer");
   assert.equal(e.answers[0].ok, 1);
   assert.match(exportFilename(e), /^ucrew-results_test\.student_20261206-1625\.json$/);
 });
@@ -115,7 +121,7 @@ test("export: code round-trips", async () => {
 });
 
 test("export: realistic 33-answer test fits in a mailto link with the code included", async () => {
-  const many = Array.from({ length: 33 }, (_, i) => ({ q: `rpt-0${10 + i}`, h: (i * 2654435761 >>> 0).toString(16).padStart(8, "0"), s: "reporting", c: "ABCD"[i % 4], ok: i % 3 ? 1 : 0, f: "klg"[i % 3], t: 20 + i * 7 }));
+  const many = Array.from({ length: 33 }, (_, i) => ({ q: `rpt-0${10 + i}`, h: (i * 2654435761 >>> 0).toString(16).padStart(8, "0"), s: "reporting", c: "ABCD"[i % 4], ok: i % 3 ? 1 : 0, f: "klg"[i % 3], t: 20 + i * 7, order: ["ABCD", "DCBA", "BDAC", "CADB"][i % 4].split("") }));
   const e = buildExport(profile, { ...attempt, answers: many });
   const code = await encodeCode(e);
   const mail = buildMailto(config, e, code);
@@ -171,4 +177,54 @@ test("built bank.json (if present): every question is well-formed", { skip: !exi
   }
   const t = assembleTest(real, []);
   assert.ok(t.items.length >= 25 && t.items.length <= 45);
+});
+
+const memBackend = () => {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
+};
+
+test("storage: each student gets their own namespace on a shared browser", () => {
+  const shared = memBackend();
+  const ann = createStorage(shared, "aaaa");
+  const ben = createStorage(shared, "bbbb");
+  ann.saveAttempt({ id: "x", submittedAt: "1", answers: [], sentAt: null });
+  assert.equal(ann.getAttempts().length, 1);
+  assert.equal(ben.getAttempts().length, 0, "Ben cannot see Ann's tests");
+  ann.saveProgress({ test: {}, answers: [] });
+  assert.equal(ben.getProgress(), null);
+});
+
+test("storage: a history file only restores for the student it belongs to", () => {
+  const mine = createStorage(memBackend(), "aaaa");
+  mine.saveProfile({ name: "Ann", email: "ann@utah.edu", cohort: "Fall 2026", sid: "aaaa" });
+  const file = { kind: "ucrew-history", version: 1, profile: { name: "Ben", email: "ben@utah.edu" }, attempts: [{ id: "z", answers: [] }] };
+  assert.throws(() => mine.restore(file), /different student/);
+  file.profile.email = "ANN@utah.edu";
+  assert.equal(mine.restore(file), 1, "email match is case-insensitive");
+});
+
+// Roster built by the real Python tool, opened by the real browser module.
+test("sign-in: Python-built roster opens only with the right username and password", { timeout: 60000 }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), "roster-"));
+  const csv = join(dir, "r.csv");
+  writeFileSync(csv, "name,email,cohort,username,password\nAnn Lee,Ann.Lee@utah.edu,Fall 2026,ann,correct-horse-12\nBen Ode,ben@utah.edu,Spring 2027,,\n");
+  const out = join(dir, "roster.json");
+  execFileSync("python3", ["tools/build_roster.py", csv, "--out", out], { cwd: new URL("../../", import.meta.url), stdio: "pipe" });
+  const roster = JSON.parse(readFileSync(out, "utf8"));
+  assert.equal(JSON.stringify(roster).includes("Ann"), false, "no names in the public file");
+  assert.equal(JSON.stringify(roster).includes("utah.edu"), false, "no emails in the public file");
+  const ann = await signIn(roster, "  ANN ", "correct-horse-12");
+  assert.equal(ann.name, "Ann Lee");
+  assert.equal(ann.email, "ann.lee@utah.edu");
+  assert.equal(ann.cohort, "Fall 2026");
+  assert.match(ann.sid, /^[0-9a-f]{12}$/);
+  assert.equal(await signIn(roster, "ann", "wrong-password"), null);
+  assert.equal(await signIn(roster, "nobody", "correct-horse-12"), null);
+  assert.equal(await signIn(roster, "", ""), null);
+  const generated = readFileSync(csv, "utf8").split("\n")[2].split(",");
+  assert.equal(generated[3], "ben", "username defaults to the email before @");
+  assert.ok(generated[4].length > 12, "password was generated and saved to the CSV");
+  const ben = await signIn(roster, "ben", generated[4]);
+  assert.equal(ben.cohort, "Spring 2027");
 });

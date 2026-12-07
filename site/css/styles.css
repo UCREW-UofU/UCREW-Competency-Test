@@ -40,6 +40,7 @@ a { color: var(--crimson-deep); }
 .who { display: flex; align-items: center; gap: 14px; font-size: .9rem; flex-wrap: wrap; justify-content: flex-end; }
 .who-cohort { color: #c4c9d2; }
 .who a { color: #fff; }
+.linkbtn { font: inherit; background: none; border: 0; padding: 4px 2px; color: #fff; text-decoration: underline; cursor: pointer; }
 .foot { padding: 18px 20px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--rule); text-align: center; }
 
 /* buttons, tags */
@@ -67,6 +68,8 @@ a { color: var(--crimson-deep); }
 .form { display: grid; gap: 6px; margin-top: 18px; }
 .form label { font-weight: 600; margin-top: 10px; }
 .form input, .form select { font: inherit; min-height: 44px; padding: 8px 12px; border: 1.5px solid #8a919d; border-radius: var(--r); background: #fff; }
+.form label.check { display: flex; align-items: center; gap: 10px; font-weight: 400; margin-top: 14px; }
+.form input[type="checkbox"] { min-height: 0; width: 20px; height: 20px; }
 .form-error { color: var(--crimson-deep); font-weight: 600; min-height: 1.4em; margin: 8px 0 0; }
 
 /* panels */

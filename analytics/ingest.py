@@ -10,6 +10,7 @@ PATH can be a file or a folder (searched recursively). Accepted inputs:
     * a saved .eml email: attachments and the body are both searched
 
 Re-running is safe: attempts already in the workbook (same attempt_id) are skipped.
+Tests from the "Demo" cohort (the practice account) are skipped unless you pass --include-demo.
 Raw data lives on the 'Attempts' and 'Responses' sheets. Every other generated
 sheet is rebuilt from them on each run, so don't hand-edit generated sheets;
 add your own sheets freely (they are left untouched).
@@ -179,6 +180,7 @@ def to_attempt(obj: dict, bank: dict, source: str, now: dt.datetime) -> tuple[di
             "correct": ok,
             "how": FLAG_NAMES.get(a.get("f"), ""),
             "seconds": a.get("t"),
+            "order": a.get("o", ""),
             "stem": known["stem"] if current else (known["stem"] + " [older wording]" if known else ""),
         })
     return attempt, rows, regraded
@@ -188,6 +190,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("paths", nargs="+", help="export files or folders")
     ap.add_argument("--workbook", default=str(DEFAULT_WORKBOOK), help="workbook to create/update")
+    ap.add_argument("--include-demo", action="store_true", help="also load tests from the Demo cohort (skipped by default)")
     args = ap.parse_args(argv)
 
     try:
@@ -202,7 +205,7 @@ def main(argv: list[str] | None = None) -> int:
     have = {a["attempt_id"] for a in store.attempts}
     now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
 
-    added = dup = bad = regraded_total = 0
+    added = dup = bad = regraded_total = skipped_demo = 0
     seen_this_run: set[str] = set()
     for f in iter_files(args.paths):
         for label, result in extract(f):
@@ -217,6 +220,10 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  ERROR   {label}: {exc}")
                 continue
             aid = result["attempt_id"]
+            if str(result.get("cohort", "")).strip().lower() == "demo" and not args.include_demo:
+                skipped_demo += 1
+                print(f"  skipped {label}: demo account ({result['email']}); use --include-demo to load it")
+                continue
             if aid in have or aid in seen_this_run:
                 dup += 1
                 print(f"  skipped {label}: already ingested ({result['email']})")
@@ -232,7 +239,8 @@ def main(argv: list[str] | None = None) -> int:
     if added or not wb_path.exists():
         build_workbook(wb_path, store, meta, bank)
         print(f"Workbook saved: {wb_path}")
-    print(f"{added} new, {dup} duplicate, {bad} unreadable. Total attempts: {len(store.attempts)}.")
+    demo_note = f", {skipped_demo} demo skipped" if skipped_demo else ""
+    print(f"{added} new, {dup} duplicate, {bad} unreadable{demo_note}. Total attempts: {len(store.attempts)}.")
     if regraded_total:
         print(f"Note: {regraded_total} answer(s) were re-graded from the bank because the student's file disagreed.")
     return 0 if not bad else 2
