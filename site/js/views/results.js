@@ -1,5 +1,6 @@
 import { h, mount, download, formatDate } from "../ui/dom.js";
 import { meter } from "../ui/charts.js";
+import { retentionLabel } from "../core/retention.js";
 import { scoreBySection, overall, level, LEVELS, pct } from "../core/stats.js";
 import { buildExport, encodeCode, buildMailto, exportFilename, wrapCode } from "../core/export.js";
 
@@ -36,7 +37,7 @@ export function renderResults(ctx, id) {
     mount(sendPanel,
       h("h2", { id: "send-h" }, sent ? "Results sent" : "Send your results to U-CREW"),
       sent
-        ? h("p", null, `Thanks. Marked as sent on ${formatDate(storage.getAttempt(id).sentAt)}. You can send again if you need to.`)
+        ? h("p", null, `Thanks. Marked as sent on ${formatDate(storage.getAttempt(id).sentAt)}. U-CREW keeps this one on record; your copy here stays for up to ${retentionLabel(config)}. You can send again if you need to.`)
         : h("p", null, "Your results only reach us when you email them. It takes about a minute."),
       h("ol", { class: "steps" },
         h("li", null,

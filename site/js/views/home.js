@@ -1,8 +1,9 @@
 import { h, mount, formatDate } from "../ui/dom.js";
 import { overall, byDate } from "../core/stats.js";
+import { retentionLabel, restoreRequestMailto } from "../core/retention.js";
 
 export function renderHome(ctx) {
-  const { content, storage, root, navigate, bank } = ctx;
+  const { content, storage, root, navigate, bank, config } = ctx;
   const attempts = byDate(storage.getAttempts());
   const progress = storage.getProgress();
   const unsent = attempts.filter((a) => !a.sentAt);
@@ -47,7 +48,8 @@ export function renderHome(ctx) {
               a.sentAt ? h("span", { class: "tag tag-ok" }, "Sent") : h("a", { class: "tag tag-warn", href: `#/results/${a.id}` }, "Not sent"));
           }))
       : [h("p", { class: "empty" }, "No tests yet. Your results will show up here."),
-         h("p", { class: "fine" }, "Taken the test before on another computer? ", h("a", { href: "#/stats" }, "Restore your history"), ".")],
+         h("p", { class: "fine" }, "Taken it before? ", h("a", { href: restoreRequestMailto(config, storage.getProfile() || ctx.profile) }, `Ask ${config.recipient_name || "U-CREW"} to restore your history`), ". Got a file back? ", h("a", { href: "#/stats" }, "Load a history file"), ".")],
+    recent.length > 0 && h("p", { class: "fine" }, `Kept in this browser for up to ${retentionLabel(config)}. `, h("a", { href: "#/stats" }, "Details and backup"), "."),
     h("div", { class: "panel-foot" },
       h("a", { class: "btn", href: "#/stats" }, "Full stats")),
   );

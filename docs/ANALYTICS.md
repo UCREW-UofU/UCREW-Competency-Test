@@ -43,7 +43,7 @@ python analytics/export_history.py --all                  # everyone, one file e
 ```
 
 Files land in `analytics/exports/` (git-ignored) as `ucrew-history_<email name>.json`. The student signs in, opens
-**Full stats → Restore from file**, and picks the file. The site only accepts a file whose email matches the signed-in student.
+**Full stats → Restore from file**, and picks the file. The site only accepts a file whose email matches the signed-in student, and only restores tests from the last `history_months` (24 by default, `site/config.json`); older tests are dropped from the browser when the student signs in, but stay in your workbook. Students ask for the file with the "Ask Creed to restore my history" button, which opens a prefilled email.
 Restored tests show scores and per-area results; the full question-by-question review needs the original question text,
 so older tests whose questions changed show a "reworded since" note.
 

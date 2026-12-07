@@ -7,6 +7,7 @@ import { scoreBySection, overall, level, sectionHistory, aggregate } from "../..
 import { buildExport, encodeCode, decodeCode, buildMailto, wrapCode, exportFilename, CODE_BEGIN } from "../../site/js/core/export.js";
 import { createStorage } from "../../site/js/core/storage.js";
 import { signIn } from "../../site/js/core/auth.js";
+import { historyMonths, cutoffDate, retentionLabel, restoreRequestMailto } from "../../site/js/core/retention.js";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -227,4 +228,40 @@ test("sign-in: Python-built roster opens only with the right username and passwo
   assert.ok(generated[4].length > 12, "password was generated and saved to the CSV");
   const ben = await signIn(roster, "ben", generated[4]);
   assert.equal(ben.cohort, "Spring 2027");
+});
+
+test("retention: cutoff, label and the restore-request email", () => {
+  assert.equal(historyMonths({}), 24);
+  assert.equal(historyMonths({ history_months: 12 }), 12);
+  const now = new Date("2026-12-07T12:00:00Z");
+  assert.equal(cutoffDate({ history_months: 24 }, now).getUTCFullYear(), 2024);
+  assert.equal(retentionLabel({ history_months: 24 }), "two years");
+  assert.equal(retentionLabel({ history_months: 18 }), "18 months");
+  const url = restoreRequestMailto({ export_email: "boss@utah.edu", recipient_name: "Creed", email_subject_prefix: "UCREW competency results" },
+    { name: "Test Student", email: "ts@utah.edu", cohort: "Fall 2026" });
+  assert.ok(url.startsWith("mailto:boss@utah.edu?subject="));
+  const body = decodeURIComponent(url.split("&body=")[1]);
+  assert.match(body, /Hi Creed/);
+  assert.match(body, /Email: ts@utah.edu/);
+  assert.match(body, /Cohort: Fall 2026/);
+  assert.ok(restoreRequestMailto({ export_email: "boss@utah.edu" }, null).startsWith("mailto:boss@utah.edu"), "works without a profile");
+});
+
+test("storage: prune drops tests older than the cutoff and restore respects it", () => {
+  const mk = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; };
+  const s = createStorage(mk());
+  s.saveProfile(profile);
+  s.saveAttempt({ id: "old", submittedAt: "2023-01-10T10:00:00Z", answers: [] });
+  s.saveAttempt({ id: "new", submittedAt: "2026-09-01T10:00:00Z", answers: [] });
+  s.saveAttempt({ id: "odd", submittedAt: "not a date", answers: [] });
+  const cutoff = cutoffDate({ history_months: 24 }, new Date("2026-12-07T12:00:00Z"));
+  assert.equal(s.prune(cutoff), 1);
+  assert.deepEqual(s.getAttempts().map((a) => a.id).sort(), ["new", "odd"]);
+  assert.equal(s.prune(cutoff), 0, "second prune removes nothing");
+
+  const backup = { kind: "ucrew-history", version: 1, profile, attempts: [
+    { id: "old2", submittedAt: "2022-05-01T10:00:00Z", answers: [] }, { id: "new2", submittedAt: "2026-10-01T10:00:00Z", answers: [] }] };
+  const t = createStorage(mk());
+  assert.equal(t.restore(backup, cutoff), 1);
+  assert.deepEqual(t.getAttempts().map((a) => a.id), ["new2"]);
 });

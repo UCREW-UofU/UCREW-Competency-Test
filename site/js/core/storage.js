@@ -73,10 +73,23 @@ export function createStorage(backend, ns = "") {
     saveProgress: (p) => write(KEYS.progress, p),
     clearProgress: () => store.removeItem(KEYS.progress),
 
+    /** Drop tests submitted before `cutoff` (a Date). Dates that can't be read are kept. Returns how many were removed. */
+    prune(cutoff) {
+      const all = read(KEYS.attempts, []);
+      const keep = all.filter((a) => {
+        const t = Date.parse(a && a.submittedAt);
+        return Number.isNaN(t) || t >= cutoff.getTime();
+      });
+      if (keep.length === all.length) return 0;
+      write(KEYS.attempts, keep);
+      return all.length - keep.length;
+    },
+
     /** A single JSON document the student can keep as a backup of their history. */
     backup: () => ({ kind: "ucrew-history", version: 1, profile: read(KEYS.profile, null), attempts: read(KEYS.attempts, []) }),
-    /** Merge a backup into this browser. Returns how many attempts were new. */
-    restore(doc) {
+    /** Merge a backup into this browser. Returns how many attempts were new.
+     *  With `cutoff` (a Date), tests older than that are left out, matching what the browser keeps. */
+    restore(doc, cutoff = null) {
       if (!doc || doc.kind !== "ucrew-history" || !Array.isArray(doc.attempts)) {
         throw new Error("That file is not a U-CREW history file.");
       }
@@ -87,7 +100,8 @@ export function createStorage(backend, ns = "") {
       }
       const existing = read(KEYS.attempts, []);
       const have = new Set(existing.map((a) => a.id));
-      const fresh = doc.attempts.filter((a) => a && a.id && !have.has(a.id));
+      const inWindow = (a) => !cutoff || Number.isNaN(Date.parse(a.submittedAt)) || Date.parse(a.submittedAt) >= cutoff.getTime();
+      const fresh = doc.attempts.filter((a) => a && a.id && !have.has(a.id) && inWindow(a));
       write(KEYS.attempts, existing.concat(fresh));
       if (doc.profile && !read(KEYS.profile, null)) write(KEYS.profile, doc.profile);
       return fresh.length;

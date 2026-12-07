@@ -166,6 +166,9 @@ a { color: var(--crimson-deep); }
 .delta.up { color: var(--ok); }
 .delta.down { color: var(--warn); }
 .backup { margin-top: 28px; }
+.history-note { background: var(--card); border: 1px solid var(--rule); border-left: 5px solid #738483; border-radius: var(--r); padding: 14px 18px; margin: 0 0 14px; max-width: 760px; }
+.history-note p { margin: 0 0 10px; }
+.history-note p:last-child { margin-bottom: 0; }
 
 /* review */
 .review { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 18px; }

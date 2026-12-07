@@ -148,6 +148,21 @@ def main():
         page.reload()
         page.wait_for_selector(".recent")  # kept signed in
 
+        # --- the history note, the restore-request email, and retention
+        page.goto(base + "/index.html#/stats")
+        page.wait_for_selector(".history-note")
+        assert "two years" in page.inner_text(".history-note")
+        href = page.get_attribute(".history-note a.btn", "href")
+        assert href.startswith("mailto:") and "Student%20Test" in href and "restore" in href.lower(), href
+        shot(page, "05b-history-note")
+        page.evaluate("""() => { const k = Object.keys(localStorage).find(k => k.endsWith('.attempts.v1') && JSON.parse(localStorage[k]).length);
+            const a = JSON.parse(localStorage[k]); a.push({id: 'ancient', submittedAt: '2019-01-01T00:00:00Z', answers: []}); localStorage[k] = JSON.stringify(a); }""")
+        page.reload()  # still signed in; tests past the retention window are dropped when the page loads
+        page.wait_for_selector(".history-note")
+        ids = page.evaluate("""() => { const k = Object.keys(localStorage).find(k => k.endsWith('.attempts.v1') && JSON.parse(localStorage[k]).length);
+            return JSON.parse(localStorage[k]).map(a => a.id); }""")
+        assert "ancient" not in ids and len(ids) == 1, ids
+
         # --- ingest -> history file, using the real analytics scripts
         wb = TMP / "results.xlsx"
         subprocess.run([sys.executable, str(ROOT / "analytics/ingest.py"), str(path), "--workbook", str(wb)], check=True, capture_output=True)
@@ -164,7 +179,7 @@ def main():
         sign_in(page, "stest", "alpha-beta-gamma-11")
         page.wait_for_selector(".home-grid")
         assert "No tests yet" in page.inner_text(".panel-side")
-        page.click("text=Restore your history")
+        page.click("text=Load a history file")
         page.wait_for_selector("#restore", state="attached")
         page.set_input_files("#restore", str(hist))
         page.wait_for_selector("text=Restored 1 new test")

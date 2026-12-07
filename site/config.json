@@ -5,6 +5,7 @@
   "email_subject_prefix": "UCREW competency results",
   "email_domain": "utah.edu",
   "immediate_feedback": true,
+  "history_months": 24,
   "proficiency": {
     "strong": 85,
     "developing": 60

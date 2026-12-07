@@ -1,5 +1,7 @@
 import { h, mount, formatDate, download } from "../ui/dom.js";
 import { stepLine } from "../ui/charts.js";
+import { historyNote } from "../ui/history_note.js";
+import { cutoffDate, retentionLabel } from "../core/retention.js";
 import { aggregate, sectionHistory, level, LEVELS, pct, overall, byDate } from "../core/stats.js";
 
 export function renderStats(ctx) {
@@ -27,7 +29,7 @@ export function renderStats(ctx) {
     onchange: async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      try { const n = storage.restore(JSON.parse(await file.text())); note.textContent = `Restored ${n} new test(s).`; setTimeout(() => renderStats(ctx), 600); }
+      try { const n = storage.restore(JSON.parse(await file.text()), cutoffDate(config)); note.textContent = `Restored ${n} new test(s).`; setTimeout(() => renderStats(ctx), 600); }
       catch (err) { note.textContent = err.message; }
     } });
   const note = h("span", { class: "fine", role: "status" });
@@ -56,10 +58,11 @@ export function renderStats(ctx) {
               }))
             : h("p", { class: "empty" }, "Nothing yet."))),
       h("div", { class: "backup" },
-        h("h2", null, "Back up or restore your history"),
-        h("p", { class: "fine" }, "Your history lives in this browser. If you clear your browser data or switch computers it will be empty. Restore it from a backup you saved, or ask Creed for your history file and restore that."),
+        h("h2", null, "Where your history lives"),
+        historyNote(config, storage.getProfile() || ctx.profile),
         h("div", { class: "actions" },
           h("button", { class: "btn", onclick: () => download(`ucrew-history_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(storage.backup())) }, "Download backup"),
-          h("label", { class: "btn", for: "restore" }, "Restore from file"), restore, note)),
+          h("label", { class: "btn", for: "restore" }, "Restore from file"), restore, note),
+        h("p", { class: "fine" }, `Restoring only brings back tests from the last ${retentionLabel(config)}.`)),
       h("div", { class: "actions" }, h("a", { class: "btn quiet", href: "#/home" }, "Back to home"))));
 }
