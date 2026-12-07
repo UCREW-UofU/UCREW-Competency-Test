@@ -91,3 +91,198 @@
   - id: D
     text: Heater power draw (kW) and its current operating hours and weekly schedule
   answer: D
+- id: data-008
+  stem: A logger on a balanced three-phase 480 V motor reads 22 A per phase and a power factor of 0.85. What is the real power?
+  options:
+  - id: A
+    text: 18.3 kW
+  - id: B
+    text: 26.9 kW
+  - id: C
+    text: 15.5 kW
+  - id: D
+    text: 9.0 kW
+  answer: C
+  explanation: Three-phase kW = √3 × V × I × PF ÷ 1,000 = 1.732 × 480 × 22 × 0.85 ÷ 1,000 = 15.5 kW. Dropping √3, using 3 in its place, or leaving out the power factor gives the other values.
+- id: data-009
+  stem: You are logging a motor's current to estimate its annual energy use. How long should the logger run?
+  options:
+  - id: A
+    text: About fifteen minutes at the busiest time of day, then scaled up to a full year of operation
+  - id: B
+    text: Exactly 24 hours, because every day at an industrial facility follows the same pattern
+  - id: C
+    text: One shift is enough, as long as the motor looks fully loaded during the time it is recorded
+  - id: D
+    text: At least one week, covering every shift and a weekend, so typical and unusual operation both appear
+  answer: D
+  explanation: Loads change with shifts, weekends and production. A short or single-shift record can badly mis-estimate annual use.
+- id: data-010
+  stem: Why is a single spot reading of motor current not enough to estimate annual energy use?
+  options:
+  - id: A
+    text: It captures one moment and cannot show how the load changes over a shift, week, or season
+  - id: B
+    text: Spot readings are never accepted by utilities, so they cannot support any recommendation
+  - id: C
+    text: Handheld meters cannot measure current on a running motor, so only loggers can be used
+  - id: D
+    text: Meters drift during a short measurement, so spot readings are always less accurate than logs
+  answer: A
+  explanation: A spot reading is a snapshot. Use it for a quick check, and log when load varies.
+- id: data-011
+  stem: You arrive at a piece of equipment that you have not documented yet. What is a good first step?
+  options:
+  - id: A
+    text: Skip the nameplate when the equipment looks new, since new models are usually standard
+  - id: B
+    text: Photograph the nameplate with the equipment tag in view, then record its values in your notes
+  - id: C
+    text: Ask facility staff to read the nameplate over the phone after you have left the site
+  - id: D
+    text: Start the equipment to confirm that it runs, then look up its specifications online later
+  answer: B
+  explanation: A photo of the nameplate beside the tag ties the specs to the exact asset and lets you re-check values after the visit.
+- id: data-012
+  stem: A panel must be opened to clamp a current logger on a conductor, and you are not qualified to work on energized equipment. What should you do?
+  options:
+  - id: A
+    text: Stop, and ask a qualified electrician to place the logger or choose another measurement point
+  - id: B
+    text: Open the panel with insulated gloves on, since a logger only reads current and adds no new hazard
+  - id: C
+    text: Switch off the main breaker yourself to de-energize the panel, then open it and place the logger
+  - id: D
+    text: Have a teammate who is also unqualified hold the door open while you clip the logger on carefully
+  answer: A
+  explanation: Only qualified people open energized panels. De-energizing also follows the facility's lockout/tagout process, so ask the people who own it.
+- id: data-013
+  stem: Why does emissivity matter when you measure surface temperature with an infrared camera?
+  options:
+  - id: A
+    text: It sets the focus distance, so it must match how far the camera is from the target surface
+  - id: B
+    text: It is the air temperature around the target, which the camera subtracts from every reading
+  - id: C
+    text: Shiny surfaces reflect their surroundings, so readings are far off unless emissivity is set
+  - id: D
+    text: It only changes the color palette of the image, so the temperature values are unaffected
+  answer: C
+  explanation: Set the correct emissivity, or apply tape or paint of known emissivity, before trusting temperatures on shiny metal.
+- id: data-014
+  stem: Which instrument is best for finding compressed air leaks in a noisy plant?
+  options:
+  - id: A
+    text: A clamp-on ammeter on the compressor, which shows each leak as a drop in motor current
+  - id: B
+    text: An ultrasonic leak detector, which picks up the high-frequency sound that escaping air makes
+  - id: C
+    text: A combustion analyzer, which senses leaking air by reading oxygen near each fitting
+  - id: D
+    text: A handheld tachometer, which measures the air velocity at every pipe fitting
+  answer: B
+  explanation: Leaks make ultrasonic noise that stands out from plant noise, so a detector can pinpoint them where hearing cannot.
+- id: data-015
+  stem: What does a combustion analyzer measure at a boiler stack?
+  options:
+  - id: A
+    text: Water hardness, feedwater flow, and condensate temperature, from which blowdown loss is found
+  - id: B
+    text: Supply voltage, current, and power factor of the burner motor, from which burner kW is found
+  - id: C
+    text: Surface temperature, emissivity, and wall thickness, from which shell heat loss is found
+  - id: D
+    text: Stack temperature, oxygen (or CO2), and carbon monoxide, from which combustion efficiency is found
+  answer: D
+  explanation: Combustion efficiency comes from how hot the flue gas is and how much excess air it carries (O2 or CO2), with CO checking for incomplete combustion.
+- id: data-016
+  stem: Staff schedules for a lighting circuit are unclear. How can you best find its annual operating hours?
+  options:
+  - id: A
+    text: Read the electric meter once at the start and once at the end of your walkthrough
+  - id: B
+    text: Assume the fixtures run for the posted building hours, since posted hours are the official schedule
+  - id: C
+    text: Multiply the fixture count by the wattage printed on one lamp, which gives annual hours directly
+  - id: D
+    text: Place light on/off loggers on representative fixtures for a few weeks and read the schedule they record
+  answer: D
+  explanation: A logger records what actually happened, including nights, weekends and overrides that posted schedules miss.
+- id: data-017
+  stem: A warehouse has about 400 identical fixtures, and you cannot test every one. What is a sound approach?
+  options:
+  - id: A
+    text: Skip the count and take the fixture total from the original building drawings as final
+  - id: B
+    text: Measure only the three fixtures nearest the entrance and apply those readings to all of them
+  - id: C
+    text: Count every fixture, sample wattage in different areas, and apply the average to the full count
+  - id: D
+    text: Record 'about 400' and leave the wattage blank, since identical fixtures cannot differ in power
+  answer: C
+  explanation: Counts should be real, and a spread-out sample catches differences between ballasts, lamps and areas.
+- id: data-018
+  stem: Which question best gets accurate operating hours from a plant operator?
+  options:
+  - id: A
+    text: 'Walk me through a typical week: when does this start, stop, and sit idle?'
+  - id: B
+    text: What is the annual operating hours for this machine, as a single number?
+  - id: C
+    text: So this equipment basically runs around the clock all week, doesn't it, with no downtime?
+  - id: D
+    text: So you run one shift, five days a week, which is about 2,000 hours a year, correct?
+  answer: A
+  explanation: An open question about the real routine gets details. Leading questions invite a yes, and a single annual number is a guess.
+- id: data-019
+  stem: You take a field reading. Which notes keep it usable later?
+  options:
+  - id: A
+    text: The value and a photo of the whole room, with no label or units written down anywhere
+  - id: B
+    text: Equipment ID, date and time, the instrument used, the value, and its units
+  - id: C
+    text: Only the value, since the rest can be worked out later from the order of your notes
+  - id: D
+    text: The value and your initials, since the team can find the equipment from who recorded it
+  answer: B
+  explanation: A number without equipment, time, instrument and units cannot be checked, compared or repeated.
+- id: data-020
+  stem: How much billing history should you request for each utility meter?
+  options:
+  - id: A
+    text: Only the latest bill, since it shows the current rate and the most recent usage
+  - id: B
+    text: At least 12 months, and 24 to 36 if available, so every season and any trend show up
+  - id: C
+    text: Only the highest-cost months, because the savings come from peak months
+  - id: D
+    text: Three months, which is enough to see the rate schedule and the usual demand
+  answer: B
+  explanation: A full year covers each season, and extra years show growth, rate changes and one-off events.
+- id: data-021
+  stem: A motor's nameplate lists 24 A full-load current, but your clamp meter reads 41 A. What should you do?
+  options:
+  - id: A
+    text: Recheck the reading and the nameplate (phase, conductor, voltage), and flag the mismatch to the team
+  - id: B
+    text: Average the two numbers and record 32.5 A to split the difference
+  - id: C
+    text: Use the 41 A reading, since a measured value always replaces the nameplate with no checking
+  - id: D
+    text: Use the 24 A nameplate value, since it comes straight from the manufacturer
+  answer: A
+  explanation: A reading far above full-load amps is either a measurement error or a real overload. Either way the team needs to know before the number is used.
+- id: data-022
+  stem: Why collect production data, such as units made or tons processed, along with energy data?
+  options:
+  - id: A
+    text: To compare production against payroll hours when the team calculates labor costs for the report
+  - id: B
+    text: To set the utility rate schedule, which is chosen from the number of units produced each year
+  - id: C
+    text: To confirm that the utility meter is accurate, since production totals must match the kWh exactly
+  - id: D
+    text: To normalize energy use by output, so production swings are not mistaken for efficiency changes
+  answer: D
+  explanation: Energy per unit of output separates real efficiency changes from changes in how much was made.

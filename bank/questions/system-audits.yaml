@@ -261,3 +261,120 @@
   - id: D
     text: 'Boilers: 60–65% thermal efficiency; Chillers: 0.1–0.3 kW/ton.'
   answer: B
+- id: sys-020
+  stem: In a compressed air system with no leak-management program, what share of compressor output is commonly lost to leaks?
+  options:
+  - id: A
+    text: About 50–60%, which means most of the air never reaches an end use
+  - id: B
+    text: About 5–10%, which is typical even right after a full repair campaign
+  - id: C
+    text: About 1–3%, which is too small to justify a leak-detection program
+  - id: D
+    text: About 20–30%, which is why leak repair is a common first measure
+  answer: D
+  explanation: DOE and NREL sources put leakage in poorly maintained systems at 20–30% of compressor output. A good program holds it under 10%.
+- id: sys-021
+  stem: By a common rule of thumb, how much does compressor energy change when discharge pressure is raised by 2 psi?
+  options:
+  - id: A
+    text: It does not change, since pressure only affects air quality
+  - id: B
+    text: It rises by about 1%
+  - id: C
+    text: It rises by about 0.1%
+  - id: D
+    text: It rises by about 10%
+  answer: B
+  explanation: The Compressed Air Challenge rule of thumb is about 1% of compressor power per 2 psi of discharge pressure. This is why pressure setpoints are checked in an audit.
+- id: sys-022
+  stem: In a compressed air audit, what is 'artificial demand'?
+  options:
+  - id: A
+    text: Air that the system uses at night because the compressor controls fail to shut down
+  - id: B
+    text: Air that the dryer removes as moisture before it reaches the plant's end uses
+  - id: C
+    text: Extra air drawn by unregulated uses when system pressure is higher than needed
+  - id: D
+    text: Air demand created by a new production line that the compressors were not sized for
+  answer: C
+  explanation: Unregulated uses such as open blowing and leaks flow more at higher pressure. Lowering the pressure to what is needed removes that excess demand.
+- id: sys-023
+  stem: Which use of compressed air would an auditor flag as inappropriate?
+  options:
+  - id: A
+    text: Open blowing to clean or cool parts when a blower or brush would do the job
+  - id: B
+    text: Powering pneumatic tools that are designed to run on compressed air
+  - id: C
+    text: Supplying instrument air to pneumatic controls that need clean, dry air
+  - id: D
+    text: Operating air cylinders and actuators in a production machine
+  answer: A
+  explanation: Open blowing uses a lot of air for a task that low-pressure blowers or other methods can do much more efficiently.
+- id: sys-024
+  stem: A VFD slows a fan by 20%, to 80% of full speed. By the fan affinity laws, about what share of full-speed power does it draw?
+  options:
+  - id: A
+    text: 80%
+  - id: B
+    text: 64%
+  - id: C
+    text: 51%
+  - id: D
+    text: 20%
+  answer: C
+  explanation: 'Fan power varies with the cube of speed: 0.8³ = 0.512, about 51%. Using the speed itself or its square gives the other values.'
+- id: sys-025
+  stem: A chiller operates at 0.60 kW per ton. What is its COP? (1 ton = 3.517 kW of cooling)
+  options:
+  - id: A
+    text: '1.7'
+  - id: B
+    text: '0.17'
+  - id: C
+    text: '20'
+  - id: D
+    text: '5.9'
+  answer: D
+  explanation: COP = 3.517 kW of cooling ÷ 0.60 kW of input = 5.9. The value 20 is the EER (12,000 Btu/h ÷ 600 W), and the other values come from inverting or misusing the ratio.
+- id: sys-026
+  stem: What does a high-limit setting on an air-side economizer do?
+  options:
+  - id: A
+    text: It opens the outdoor air damper fully whenever the building is occupied, whatever the weather
+  - id: B
+    text: It locks out free cooling when outdoor air is too warm or humid to help
+  - id: C
+    text: It starts the chiller at full speed whenever the outdoor temperature begins to rise
+  - id: D
+    text: It caps the supply fan speed so that duct pressure cannot exceed its design limit
+  answer: B
+  explanation: Outdoor air only reduces cooling load when it is cooler or drier than the return air. The high limit returns the system to mechanical cooling when it is not.
+- id: sys-027
+  stem: A boiler's stack temperature has risen 40°F at the same firing rate. What is the most likely cause?
+  options:
+  - id: A
+    text: Fouled heat-transfer surfaces, such as soot or scale, so less heat reaches the water
+  - id: B
+    text: The fuel meter is miscalibrated, since stack temperature tracks fuel flow exactly
+  - id: C
+    text: The boiler has become more efficient, since hotter flue gas means more heat is being made
+  - id: D
+    text: The outdoor air is warmer, since stack temperature follows ambient temperature one for one
+  answer: A
+  explanation: At a steady firing rate, a rising stack temperature means heat is escaping instead of reaching the water. Fouling is a common cause, and each increase wastes fuel.
+- id: sys-028
+  stem: What happens when a steam trap fails open?
+  options:
+  - id: A
+    text: It lets live steam pass into the condensate return, which wastes fuel
+  - id: B
+    text: It lowers the boiler pressure across the whole plant until the trap is repaired
+  - id: C
+    text: It holds back condensate in the line, causing water hammer and cold spots in the system
+  - id: D
+    text: It stops steam from entering the line, so the heating loop shuts down completely
+  answer: A
+  explanation: A trap stuck open lets steam escape instead of condensate. Holding back condensate is a trap that failed closed.

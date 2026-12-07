@@ -130,3 +130,159 @@
   - id: D
     text: 'Intercept: weather-independent base load; slope: energy change per degree day'
   answer: D
+- id: util-011
+  stem: A bill shows a billed demand of 850 kW at a demand charge of $14.20 per kW. What is that month's demand charge?
+  options:
+  - id: A
+    text: $12,070
+  - id: B
+    text: $144,840
+  - id: C
+    text: $864.20
+  - id: D
+    text: $1,207
+  answer: A
+  explanation: Demand charge = billed kW × $/kW = 850 × 14.20 = $12,070. A decimal slip, adding instead of multiplying, or annualizing a single month gives the other values.
+- id: util-012
+  stem: A gas bill shows 5,000 CCF and a heat content of 1.04 therms per CCF. How many therms were billed?
+  options:
+  - id: A
+    text: 5,000 therms
+  - id: B
+    text: 4,808 therms
+  - id: C
+    text: 52,000 therms
+  - id: D
+    text: 5,200 therms
+  answer: D
+  explanation: Therms = CCF × therms per CCF = 5,000 × 1.04 = 5,200. Dividing by the factor, ignoring it, or multiplying by 10 gives the other values.
+- id: util-013
+  stem: Three bills cover 28, 31 and 33 days. How should you compare their usage?
+  options:
+  - id: A
+    text: Use only the 31-day bill, since it matches the length of most calendar months
+  - id: B
+    text: Drop the longest and shortest bills, then treat the rest as if they covered equal time
+  - id: C
+    text: Convert each bill to average daily use (usage ÷ days in the billing period) and compare those
+  - id: D
+    text: Compare the total kWh as billed, because every utility bill is called a monthly bill
+  answer: C
+  explanation: Billing periods differ in length, so totals do not compare fairly. Daily averages do.
+- id: util-014
+  stem: A utility bill is marked 'estimated read.' How should you treat its usage figure?
+  options:
+  - id: A
+    text: As a reason to discard the whole year of bills, since one estimate invalidates the rest
+  - id: B
+    text: 'As uncertain: check the neighboring bills, because the next actual read usually corrects it'
+  - id: C
+    text: As an exact measurement, since the utility calculated it from the meter
+  - id: D
+    text: As a figure to replace with the year's highest actual month, to stay on the conservative side
+  answer: B
+  explanation: An estimate can over- or under-state use, and the next actual read corrects it. Look at the bills around it before relying on it.
+- id: util-015
+  stem: Under a time-of-use electric rate, why does the timing of savings matter?
+  options:
+  - id: A
+    text: On-peak kWh cost more than off-peak kWh, so savings during on-peak hours are worth more
+  - id: B
+    text: Timing matters only for gas bills, because electric rates stay the same all day
+  - id: C
+    text: Time-of-use rates change only the fixed monthly fee, so timing never changes the value
+  - id: D
+    text: Off-peak kWh cost more than on-peak kWh, so savings are worth more at night
+  answer: A
+  explanation: Value each hour's savings at the rate in force then. A measure that saves mostly on-peak kWh is worth more than one that saves off-peak kWh.
+- id: util-016
+  stem: A gas bill shows 4,200 therms. How many MMBtu is that? (1 therm = 100,000 Btu)
+  options:
+  - id: A
+    text: 4,200 MMBtu
+  - id: B
+    text: 420 MMBtu
+  - id: C
+    text: 42 MMBtu
+  - id: D
+    text: 42,000 MMBtu
+  answer: B
+  explanation: 1 MMBtu = 1,000,000 Btu = 10 therms, so 4,200 therms ÷ 10 = 420 MMBtu.
+- id: util-017
+  stem: Convert 120,000 kWh of electricity to kBtu. (1 kWh = 3,412 Btu)
+  options:
+  - id: A
+    text: 35,170 kBtu
+  - id: B
+    text: 120,000 kBtu
+  - id: C
+    text: 409,440,000 kBtu
+  - id: D
+    text: 409,440 kBtu
+  answer: D
+  explanation: kBtu = kWh × 3,412 ÷ 1,000 = 120,000 × 3.412 = 409,440 kBtu. Dividing, forgetting to scale from Btu to kBtu, or treating kWh as kBtu gives the other values.
+- id: util-018
+  stem: A 50,000 ft² building used 1,200,000 kWh of electricity and 30,000 therms of gas in a year. What is its site EUI?
+  options:
+  - id: A
+    text: 81.9 kBtu/ft²-yr
+  - id: B
+    text: 24.6 kBtu/ft²-yr
+  - id: C
+    text: 141.9 kBtu/ft²-yr
+  - id: D
+    text: 87.9 kBtu/ft²-yr
+  answer: C
+  explanation: Electric = 1,200,000 × 3.412 = 4,094,400 kBtu; gas = 30,000 × 100 = 3,000,000 kBtu. Total 7,094,400 kBtu ÷ 50,000 ft² = 141.9. Leaving out gas, adding raw units, or using 10 kBtu per therm gives the other values.
+- id: util-019
+  stem: A day's average outdoor temperature is 38°F. With a base temperature of 65°F, how many heating degree days does the day add?
+  options:
+  - id: A
+    text: 0 HDD
+  - id: B
+    text: 103 HDD
+  - id: C
+    text: 38 HDD
+  - id: D
+    text: 27 HDD
+  answer: D
+  explanation: HDD = base − average temperature = 65 − 38 = 27 when the average is below the base. Adding the numbers or using the temperature alone is wrong.
+- id: util-020
+  stem: A utility bills demand as the highest 15-minute average. A 3-second, 150 kW motor-start spike occurs inside one interval. What happens to that interval's demand?
+  options:
+  - id: A
+    text: It jumps by 75 kW, because any interval containing a spike is billed at half the spike
+  - id: B
+    text: It rises by only about 0.5 kW, because the spike is averaged over 900 seconds
+  - id: C
+    text: It does not change at all, because demand charges apply only to loads that run all day
+  - id: D
+    text: It jumps by the full 150 kW, because the utility bills the highest instantaneous reading
+  answer: B
+  explanation: 150 kW × 3 s ÷ 900 s = 0.5 kW added to the interval average. A short spike barely moves a 15-minute demand reading.
+- id: util-021
+  stem: A measure reduces both kWh and peak kW. Which part of the electric bill does not change?
+  options:
+  - id: A
+    text: Taxes and surcharges calculated as a percentage of the bill's subtotal
+  - id: B
+    text: The demand charge, since it depends on the peak kW set during the month
+  - id: C
+    text: The fixed monthly customer (service) charge
+  - id: D
+    text: The per-kWh energy charge, since it depends on how much energy is used
+  answer: C
+  explanation: Fixed service charges do not depend on use, so no measure removes them. Percentage-based taxes still fall with the subtotal.
+- id: util-022
+  stem: A facility used 6,000 therms of gas in January and 600 therms in July. What does the July figure most likely represent?
+  options:
+  - id: A
+    text: Base load that does not depend on weather, such as process heat, hot water, or kitchen use
+  - id: B
+    text: Cooling load, because gas is used mostly by chillers during the summer
+  - id: C
+    text: Meter error, because gas use should fall to zero in the summer months
+  - id: D
+    text: Space-heating load, because all natural gas use at a facility depends on the weather
+  answer: A
+  explanation: Summer gas use shows what the facility burns regardless of weather. Here July is about 10% of January, so the rest of January's use is weather-driven.

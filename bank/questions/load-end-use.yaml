@@ -104,3 +104,185 @@
   - id: D
     text: Refrigerant reclamation, cooling tower water blowdown, and emergency diesel generation.
   answer: C
+- id: load-009
+  stem: A facility used 432,000 kWh in a 30-day (720-hour) billing period and set a peak demand of 1,000 kW. What is its load factor?
+  options:
+  - id: A
+    text: '0.60'
+  - id: B
+    text: '1.67'
+  - id: C
+    text: '600'
+  - id: D
+    text: '0.40'
+  answer: A
+  explanation: Average demand = 432,000 kWh ÷ 720 h = 600 kW. Load factor = average ÷ peak = 600 ÷ 1,000 = 0.60. Inverting the ratio, reporting average kW, or using 1 − LF gives the other values.
+- id: load-010
+  stem: Why does staggering the start times of large loads reduce a facility's demand charge?
+  options:
+  - id: A
+    text: Staggering raises the power factor, and a higher power factor removes the demand charge entirely
+  - id: B
+    text: The utility lowers the rate per kWh for facilities that start their equipment at different times
+  - id: C
+    text: Each motor draws less current when it starts at a different time of day, so total kWh falls
+  - id: D
+    text: The loads stop overlapping, so the highest 15-minute average kW falls even if total kWh stays the same
+  answer: D
+  explanation: Demand charges follow the peak. Spreading starts lowers the peak kW without changing how much energy the loads use.
+- id: load-011
+  stem: A meter reads 450 kW of real power and 500 kVA of apparent power. What is the power factor?
+  options:
+  - id: A
+    text: '1.11'
+  - id: B
+    text: '0.81'
+  - id: C
+    text: '0.90'
+  - id: D
+    text: '0.10'
+  answer: C
+  explanation: PF = kW ÷ kVA = 450 ÷ 500 = 0.90. Power factor cannot exceed 1.00, which rules out the inverted ratio.
+- id: load-012
+  stem: Which equipment most often lowers a facility's power factor?
+  options:
+  - id: A
+    text: Resistive heating elements, which store energy in magnetic fields as they heat up in use
+  - id: B
+    text: Lightly loaded induction motors, which draw reactive current for their magnetic fields
+  - id: C
+    text: Capacitor banks, which draw reactive current to charge their internal plates
+  - id: D
+    text: Incandescent lamps, whose filaments act as large coils on the electrical system of the facility
+  answer: B
+  explanation: Induction motors draw reactive current, and lightly loaded ones draw nearly as much as fully loaded ones, so their power factor drops. Heaters and lamps are nearly pure resistance.
+- id: load-013
+  stem: What does adding capacitors at a facility's electrical service do?
+  options:
+  - id: A
+    text: It cuts the real power (kW) the motors need, which lowers the energy bill directly
+  - id: B
+    text: It converts reactive power into real power, so the motors produce more shaft output
+  - id: C
+    text: It supplies reactive power locally, so less comes from the utility and power factor rises
+  - id: D
+    text: It draws added reactive current from the utility to balance the motors' inductive current
+  answer: C
+  explanation: Capacitors supply the reactive power that motors would otherwise pull from the grid. They improve power factor but do not reduce kW.
+- id: load-014
+  stem: A load draws 300 kW of real power and 400 kvar of reactive power. What is its apparent power?
+  options:
+  - id: A
+    text: 700 kVA
+  - id: B
+    text: 350 kVA
+  - id: C
+    text: 100 kVA
+  - id: D
+    text: 500 kVA
+  answer: D
+  explanation: kVA = √(kW² + kvar²) = √(300² + 400²) = 500 kVA, so PF = 300 ÷ 500 = 0.60. Adding, averaging, or subtracting the two values is wrong.
+- id: load-015
+  stem: 120 fixtures of 58 W each operate 3,500 hours per year. What is their annual lighting energy?
+  options:
+  - id: A
+    text: 203 kWh
+  - id: B
+    text: 24,360 kWh
+  - id: C
+    text: 6.96 kWh
+  - id: D
+    text: 24,360,000 kWh
+  answer: B
+  explanation: kWh = fixtures × W × hours ÷ 1,000 = 120 × 58 × 3,500 ÷ 1,000 = 24,360. Forgetting the ÷1,000, the fixture count, or the hours gives the other values.
+- id: load-016
+  stem: Calculated lighting energy is 24,360 kWh per year, and the utility bills total 195,000 kWh per year. What share of the facility's electricity is lighting?
+  options:
+  - id: A
+    text: 12.5%
+  - id: B
+    text: 8.0%
+  - id: C
+    text: 1.25%
+  - id: D
+    text: 87.5%
+  answer: A
+  explanation: Share = 24,360 ÷ 195,000 = 12.5%. Using the complement, inverting the ratio, or misplacing the decimal gives the other values.
+- id: load-017
+  stem: Your end-use model totals 15% below the annual kWh on the utility bills. What should you do first?
+  options:
+  - id: A
+    text: Delete the bills' highest month, since it probably contains an error in the data
+  - id: B
+    text: Recheck the largest loads' power and hours, and look for missed equipment first
+  - id: C
+    text: Trust the model and set the bills aside, since calculated values are more precise
+  - id: D
+    text: Add the missing 15% to the 'other' category so that the model matches the bills
+  answer: B
+  explanation: Bills are measured. A gap usually means wrong hours, wrong power, or a missing load. Plugging it into 'other' hides the problem.
+- id: load-018
+  stem: Interval data shows demand steady near 120 kW from midnight to 5 a.m., when the facility is closed. What is this load?
+  options:
+  - id: A
+    text: Reactive load, power that does no useful work and is charged only as a penalty
+  - id: B
+    text: Peak demand, the single highest reading, which the utility bills each month
+  - id: C
+    text: Meter error, since a closed facility should draw no power at all overnight
+  - id: D
+    text: 'Base load: equipment left running when no one is working, a target for controls'
+  answer: D
+  explanation: 'A steady overnight floor is base load: exhaust fans, standby equipment, lighting, or process loads left on. It is often the cheapest savings to find.'
+- id: load-019
+  stem: A facility's peak demand occurs at 2 p.m. on weekdays. A timer turns off a parking-lot lighting circuit overnight. What does it save?
+  options:
+  - id: A
+    text: Both kWh and kW equally, since demand charges are based on total energy used
+  - id: B
+    text: Nothing, since a timer changes only when the lights come on and not how long they run
+  - id: C
+    text: kWh, but little or no demand charge, since the lights were already off at the time of peak
+  - id: D
+    text: Demand charge equal to the lighting's kW, since all connected load counts toward the peak
+  answer: C
+  explanation: Demand charges follow the highest interval. Savings that happen when the peak does not occur reduce kWh only.
+- id: load-020
+  stem: Ten identical 10 kW pumps serve a plant, and no more than six ever run at once. What is a reasonable estimate of their peak demand?
+  options:
+  - id: A
+    text: 60 kW
+  - id: B
+    text: 100 kW
+  - id: C
+    text: 10 kW
+  - id: D
+    text: 40 kW
+  answer: A
+  explanation: 'Diversity: not all connected load runs at once. Peak = 6 running × 10 kW = 60 kW, not the 100 kW of connected load.'
+- id: load-021
+  stem: Besides lighting, HVAC, and plug loads, which end-use category is usually added for an industrial plant?
+  options:
+  - id: A
+    text: Elevators and escalators, which are the largest electric load in most plants
+  - id: B
+    text: Kitchen equipment, which uses most of an industrial plant's energy
+  - id: C
+    text: Occupancy sensors, which are tracked as an end use of their own
+  - id: D
+    text: Process equipment, such as ovens, compressed air, and production motors
+  answer: D
+  explanation: Production processes often dominate industrial energy use, so they get their own end-use categories.
+- id: load-022
+  stem: What is peak shaving?
+  options:
+  - id: A
+    text: Lowering the highest kW demand by shifting or shedding load to reduce demand charges
+  - id: B
+    text: Starting all equipment at the same moment to speed production and finish sooner
+  - id: C
+    text: Cutting total annual kWh by turning off lights and equipment that are not in use
+  - id: D
+    text: Moving the facility to a lower-voltage service so demand charges no longer apply
+  answer: A
+  explanation: Peak shaving targets the highest interval, using load shifting, load shedding, or on-site storage or generation.

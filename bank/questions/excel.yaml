@@ -86,3 +86,146 @@
   answer: D
   images:
   - images/xl-006.png
+- id: xl-007
+  stem: Cell F1 holds the energy rate ($/kWh) and B2:B13 hold monthly kWh. Which formula, entered in C2 and copied down to C13, calculates each month's cost correctly?
+  options:
+  - id: A
+    text: =$B$2*F1
+  - id: B
+    text: =B2*F1
+  - id: C
+    text: =B2*$F1
+  - id: D
+    text: =B2*$F$1
+  answer: D
+  explanation: $F$1 stays fixed when the formula is copied. A plain F1 would drift to F2, F3 and so on, and $F1 locks only the column.
+- id: xl-008
+  stem: Which color convention is common in energy and financial models?
+  options:
+  - id: A
+    text: Blue for typed input values and black for formulas, so reviewers can see what to change
+  - id: B
+    text: Yellow fill on every formula cell and plain text for inputs, so the logic is easy to find
+  - id: C
+    text: Black for typed input values and blue for formulas, so the inputs are the easiest to spot
+  - id: D
+    text: One color for every cell, so the sheet looks clean and no single cell stands out to a reader
+  answer: A
+  explanation: A widely used modeling convention is blue for hard-coded inputs and black for formulas (often green for links to other sheets). Follow your team template if it differs.
+- id: xl-009
+  stem: A retrofit costs $18,500 and saves $6,200 per year. What is the simple payback?
+  options:
+  - id: A
+    text: $12,300
+  - id: B
+    text: 3.0 years
+  - id: C
+    text: 0.34 years
+  - id: D
+    text: 35.8 years
+  answer: B
+  explanation: Simple payback = cost ÷ annual savings = $18,500 ÷ $6,200 = 2.98, or about 3.0 years. Inverting the ratio, or dividing by monthly savings, gives the wrong answers.
+- id: xl-010
+  stem: Cell B2 holds 0.0912 but is formatted to display $0.09. What does =B2*1000000 return?
+  options:
+  - id: A
+    text: $90,000, because Excel multiplies using the rounded value shown in the cell
+  - id: B
+    text: $912,000, because the cell format moves the decimal point one place to the right
+  - id: C
+    text: $91,200, because formatting changes how the value looks, not the value stored
+  - id: D
+    text: $9,120, because the formula divides by the number of decimal places displayed
+  answer: C
+  explanation: Number formats only change the display. Formulas use the full stored value, so round in the formula (ROUND) only when you mean to.
+- id: xl-011
+  stem: Why is =B5*3412 poor practice for converting kWh to Btu?
+  options:
+  - id: A
+    text: The conversion factor is hidden inside the formula; it belongs in a labeled cell with units
+  - id: B
+    text: Excel does not allow numbers larger than 1,000 to be typed directly into a formula
+  - id: C
+    text: The formula will not update when B5 changes, because it also contains a typed number
+  - id: D
+    text: Typing the factor forces the result to display in scientific notation every time
+  answer: A
+  explanation: Constants buried in formulas are invisible to reviewers. Put each factor in a labeled input cell with its units and source.
+- id: xl-012
+  stem: Why should you avoid merged cells inside a data table?
+  options:
+  - id: A
+    text: They make the file too large to open on older computers or in the web version of Excel
+  - id: B
+    text: They break sorting, filtering, and copying formulas down a column
+  - id: C
+    text: They hide the values inside the cells whenever the sheet is printed or exported
+  - id: D
+    text: They stop the cells from being formatted with colors, borders, or number formats at all
+  answer: B
+  explanation: Merged cells make ranges irregular, so sort, filter and fill-down fail or behave unexpectedly.
+- id: xl-013
+  stem: 'A formula returns #DIV/0!, and a teammate wraps it in IFERROR(formula, 0). Why can this cause a problem?'
+  options:
+  - id: A
+    text: The 0 makes Excel recalculate the sheet twice, which slows down large workbooks a great deal
+  - id: B
+    text: IFERROR converts the whole column to text, which stops the totals from adding up correctly
+  - id: C
+    text: IFERROR cannot be used with division, so the new formula will fail with an even worse error
+  - id: D
+    text: The 0 looks like a real result and hides the input problem that caused the error
+  answer: D
+  explanation: An error is a signal. Replacing it with 0 can send a wrong number into the report. Find why the divisor is blank or zero first.
+- id: xl-014
+  stem: Which column header best follows reporting practice?
+  options:
+  - id: A
+    text: Energy Savings, Whole Project
+  - id: B
+    text: Annual savings (see methods tab)
+  - id: C
+    text: Annual Energy Savings (kWh/yr)
+  - id: D
+    text: Savings from the retrofit measure
+  answer: C
+  explanation: A good header names the quantity and gives its units, so a reader never has to guess what the numbers mean.
+- id: xl-015
+  stem: You add a new equipment row directly below the last item in a list, but the total at the bottom does not change. What is the most likely cause?
+  options:
+  - id: A
+    text: The total cell is protected, which means it can never change after it is first created
+  - id: B
+    text: The SUM range still ends at the old last row, so it does not include the new one
+  - id: C
+    text: Excel recalculates totals only after the file has been closed and opened again
+  - id: D
+    text: New rows are left out of every total until the column has been sorted
+  answer: B
+  explanation: A range ends where you set it. Check the formula range after adding rows, or use an Excel Table so ranges grow automatically.
+- id: xl-016
+  stem: A 20 hp motor runs 6,500 hours per year at 80% load with a 91% efficient motor. Energy costs $0.085/kWh. What is the annual energy cost?
+  options:
+  - id: A
+    text: $7,247
+  - id: B
+    text: $6,595
+  - id: C
+    text: $9,714
+  - id: D
+    text: $9,059
+  answer: A
+  explanation: Input kW = hp × 0.746 × load ÷ efficiency = 13.12 kW. × 6,500 h = 85,257 kWh, × $0.085 = $7,247. Skipping the load or efficiency factor, or using hp as kW, gives the other values.
+- id: xl-017
+  stem: Where should raw utility bill data live in an assessment workbook?
+  options:
+  - id: A
+    text: Only in the client's emails, with the workbook holding the calculated totals alone
+  - id: B
+    text: Pasted as values into the report tab and edited there to match the final figures
+  - id: C
+    text: Typed over by the calculations so that the workbook stays small and easy to open
+  - id: D
+    text: On its own tab, unaltered, with calculations on other tabs that point back to it
+  answer: D
+  explanation: Keeping raw data untouched on its own tab lets a reviewer trace every result back to the original bills.

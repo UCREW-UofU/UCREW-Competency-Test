@@ -161,3 +161,133 @@
   - id: D
     text: Email the photos to the client so they have a backup copy of the site documentation
   answer: C
+- id: comm-013
+  stem: Before a site visit, what should you confirm with the facility contact?
+  options:
+  - id: A
+    text: Only the visit date, since the facility will arrange everything else on the day of the visit
+  - id: B
+    text: Which team member will write the report, so the client knows who to call afterward
+  - id: C
+    text: The savings the client expects to see, so the report can be written to match that figure
+  - id: D
+    text: Arrival time, safety and PPE requirements, the areas to visit, and who will escort the team
+  answer: D
+  explanation: Confirming access, safety rules, scope and an escort ahead of time prevents lost hours and unsafe surprises on site.
+- id: comm-014
+  stem: You find a calculation error in a report you already sent to the client. What is the best next step?
+  options:
+  - id: A
+    text: Fix it in your own copy and mention it only if the client asks about those particular numbers
+  - id: B
+    text: Wait for the client's review comments and correct the error along with the rest of their feedback
+  - id: C
+    text: Tell the project lead right away, fix the error, and send a clearly labeled revised version
+  - id: D
+    text: Quietly replace the file with a corrected one under the same name so the client sees one version
+  answer: C
+  explanation: Correct errors promptly and openly. A labeled revision keeps everyone working from the same, correct numbers.
+- id: comm-015
+  stem: A team meeting ends with several decisions made. Which follow-up message is most useful?
+  options:
+  - id: A
+    text: A short note listing each decision and action item with its owner and due date
+  - id: B
+    text: A question to the group asking who remembers what each person agreed to do next
+  - id: C
+    text: A full transcript of the discussion, so that nothing said in the meeting gets lost afterward
+  - id: D
+    text: A thank-you note to the attendees that reminds everyone to keep working on their own tasks
+  answer: A
+  explanation: People act on clear owners and dates. A transcript or a vague reminder leaves them to work out what they owe.
+- id: comm-016
+  stem: A client asks about a measure your team has not analyzed yet, and you don't know the answer. What should you do?
+  options:
+  - id: A
+    text: Promise that the answer will be in the final report without checking whether it will be
+  - id: B
+    text: Say you will confirm with the team and reply by a specific day, then follow through
+  - id: C
+    text: Give your best estimate on the spot so the client is not left waiting for an answer
+  - id: D
+    text: Tell the client the question is outside your role and suggest they ask someone else
+  answer: B
+  explanation: An honest 'I'll confirm by Thursday' protects the team's credibility. Guesses and unchecked promises can turn into errors.
+- id: comm-017
+  stem: Which file name works best for a draft report shared with the team?
+  options:
+  - id: A
+    text: AcmeFoods_Assessment-Report_2026-12-07_v02.docx
+  - id: B
+    text: Acme report FINAL (use this one) (2).docx
+  - id: C
+    text: AcmeFoods report final final v3 REAL.docx
+  - id: D
+    text: Report - Jordan's edits - newest copy.docx
+  answer: A
+  explanation: A consistent pattern of client, document, date and version lets anyone find the latest file without guessing.
+- id: comm-018
+  stem: When should you use Reply All on an email thread?
+  options:
+  - id: A
+    text: Never, because a direct reply to the sender is the only professional choice
+  - id: B
+    text: Whenever the message is longer than a few lines or has an attachment
+  - id: C
+    text: Always, so that nobody on a long thread feels left out of the conversation
+  - id: D
+    text: Only when everyone on the thread needs to see your response
+  answer: D
+  explanation: Reply All fills inboxes. Use it when the whole group needs your answer; otherwise reply to the person who needs it.
+- id: comm-019
+  stem: You realize you will miss a deadline you agreed to. When should you tell the team?
+  options:
+  - id: A
+    text: On the deadline day, so the team can still count on the work being there until then
+  - id: B
+    text: Only if someone asks, because raising it early can worry the rest of the team
+  - id: C
+    text: As soon as you know, with what is done, what remains, and a realistic new date
+  - id: D
+    text: After you finish the work, since a late result matters more than a late warning does
+  answer: C
+  explanation: Early warning lets the team re-plan. A new date with a clear status keeps trust even when the original date slips.
+- id: comm-020
+  stem: A facility staff member asks you not to photograph one area of the plant. What should you do?
+  options:
+  - id: A
+    text: Take the photos discreetly, since the report needs a complete record of the equipment
+  - id: B
+    text: Follow the request, note the restriction, and ask if a sketch or description would do
+  - id: C
+    text: Ask other staff members until one of them agrees that taking the photos would be fine
+  - id: D
+    text: Skip the area and leave it out of the report without mentioning it to anyone on your team
+  answer: B
+  explanation: Respect site rules, and tell your team so the report can note the gap and how the data was collected instead.
+- id: comm-021
+  stem: A client shares utility bills and process details with your team. How should you handle them?
+  options:
+  - id: A
+    text: Use them as examples in other clients' reports so that the numbers look realistic
+  - id: B
+    text: Keep copies on your phone so they are with you at every meeting and site visit
+  - id: C
+    text: Post them in a public repository so the whole team can reach them from anywhere
+  - id: D
+    text: Keep them in approved team folders and share them only with project members
+  answer: D
+  explanation: Client data is confidential. Approved storage controls who can see it; public or personal copies do not.
+- id: comm-022
+  stem: You are stuck on a task and decide to ask a teammate for help. What makes the request easiest to answer?
+  options:
+  - id: A
+    text: Say what you are trying to do, what you already tried, and exactly where you got stuck
+  - id: B
+    text: Describe only the symptoms, since explaining your attempts could point them to a wrong fix
+  - id: C
+    text: Forward the entire project folder and ask them to look through it and find the problem
+  - id: D
+    text: Send a short message saying you're stuck and ask whether they have time to talk later
+  answer: A
+  explanation: A specific question with your attempts shows effort and lets the helper answer in a minute instead of starting from scratch.
