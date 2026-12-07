@@ -38,6 +38,10 @@ class Roster(unittest.TestCase):
         self.assertEqual(rows[1]["password"], "keep-this-1")
         self.assertEqual(len(fresh), 1, "only Ann needed a new password")
 
+    def test_demo_cohort_may_use_a_short_password(self):
+        _, _, problems = br.prepare(self.rows(("Creed", "creed@utah.edu", "Demo", "creed", "creed")), "utah.edu")
+        self.assertEqual(problems, [])
+
     def test_problems_are_reported(self):
         _, _, problems = br.prepare(self.rows(
             ("B", "bo@gmail.com", "Fall 26", "ann", "x"),

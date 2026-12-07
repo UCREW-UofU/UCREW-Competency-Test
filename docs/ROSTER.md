@@ -12,7 +12,7 @@ other's scores) and to show each person their own history. It is **not secure**:
 4. Commit and push `site/roster.json` only. Pages redeploys in about a minute.
 5. Send each student their own username and password (not the whole CSV).
 
-To reset a password, blank that cell and rebuild, or type a new one (6+ characters). To remove a student, delete the row.
+To reset a password, blank that cell and rebuild, or type a new one (6+ characters; the `Demo` cohort may use shorter ones). To remove a student, delete the row.
 Removed students can no longer sign in, but their results already in your workbook stay there.
 
 ## What is public and what is not
@@ -28,5 +28,5 @@ Removed students can no longer sign in, but their results already in your workbo
   (about 40 bits) take real effort to guess; short custom ones don't.
 - A student can edit their own results file before emailing it. The test is ungraded, so this only affects their own data.
 - Each student's history is stored separately in the browser, so two students sharing a computer don't see each other's tests.
-- **Demo account** for poking around: cohort `Demo`, with its username and password in your private `roster/roster.csv` (not in this repo). Its results are skipped by
+- **Demo account** for poking around: cohort `Demo` (username and password are both `creed`). Because that password is trivial, anyone can open the demo account, which holds no real data. Remove the row before your first real semester if you don't want it live. Its results are skipped by
   `analytics/ingest.py` unless you pass `--include-demo`. Remove it from the CSV before real use if you prefer.

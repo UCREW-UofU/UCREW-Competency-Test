@@ -171,8 +171,8 @@ def prepare(rows: list[dict], domain: str = "") -> tuple[list[dict], list[dict],
         if not row["password"]:
             row["password"] = generate_password()
             fresh.append(row)
-        elif len(row["password"]) < 6:
-            problems.append(f"{label}: password is shorter than 6 characters")
+        elif len(row["password"]) < 6 and row["cohort"].strip().lower() != "demo":
+            problems.append(f"{label}: password is shorter than 6 characters (only the Demo cohort may use short ones)")
         if row["username"] in seen_user:
             problems.append(f"{label}: username '{row['username']}' is also used on line {seen_user[row['username']]}")
         seen_user[row["username"]] = i

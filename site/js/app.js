@@ -55,7 +55,8 @@ function drawBar() {
   const profile = ctx.storage && ctx.storage.getProfile();
   mount(bar,
     h("a", { class: "brand", href: "#/home", "aria-label": "U-CREW competency test home" },
-      h("span", { class: "brand-mark" }, "U-CREW"), h("span", { class: "brand-name" }, "Competency test")),
+      h("img", { class: "brand-logo", src: "assets/ucrew-logo.svg", alt: "U-CREW, Utah Center for Renewables, Efficiency & Workforce, University of Utah" }),
+      h("span", { class: "brand-name" }, "Competency test")),
     profile && h("div", { class: "who" },
       h("span", null, profile.name), h("span", { class: "who-cohort" }, profile.cohort),
       h("button", { class: "linkbtn", type: "button", onclick: signOut }, "Sign out")),
@@ -65,6 +66,7 @@ function drawBar() {
 function route() {
   cleanups.forEach((fn) => fn());
   cleanups = [];
+  document.getElementById("hero").replaceChildren();
   const [, name = "home", arg] = (location.hash || "#/home").split("/");
   drawBar();
   if (!ctx.storage) return renderLogin(ctx);

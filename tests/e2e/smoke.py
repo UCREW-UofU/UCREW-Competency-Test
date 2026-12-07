@@ -102,6 +102,9 @@ def main():
         # --- sign in
         page.goto(base + "/index.html")
         page.wait_for_selector("#f-user")
+        # official U-CREW logo is in the header and actually loaded
+        page.wait_for_selector("img.brand-logo")
+        assert page.evaluate("document.querySelector('img.brand-logo').naturalWidth") > 100, "logo did not load"
         shot(page, "00-signin")
         sign_in(page, "stest", "not-the-password")
         page.wait_for_selector(".form-error:has-text('match')")

@@ -29,11 +29,16 @@ export function renderLogin(ctx) {
   };
 
   const empty = !roster || !roster.entries || roster.entries.length === 0;
+  mount(document.getElementById("hero"),
+    h("div", { class: "hero hero-inner-wrap" },
+      h("div", { class: "hero-inner" },
+        h("h1", null, "Competency test"),
+        h("p", null, "The fundamentals every U-CREW team member knows. Open notes, no grades."))));
   mount(root,
-    h("section", { class: "narrow" },
-      h("h1", null, "Sign in"),
+    h("section", { class: "login-card" },
+      h("h2", null, "Sign in"),
       empty && h("div", { class: "notice", role: "status" }, "Sign-in isn't set up yet (the student list is empty). Tell Creed."),
-      h("p", { class: "lede" }, "Use the username and password Creed gave you. They keep your test history attached to you."),
+      h("p", { class: "fine" }, "Use the username and password Creed gave you. They keep your test history attached to you."),
       h("form", { class: "form", onsubmit: submit, novalidate: true },
         h("label", { for: "f-user" }, "Username"), user,
         h("label", { for: "f-pass" }, "Password"), pass,
