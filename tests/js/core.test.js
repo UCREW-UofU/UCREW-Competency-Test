@@ -201,33 +201,36 @@ test("storage: a history file only restores for the student it belongs to", () =
   assert.equal(mine.restore(file), 1, "email match is case-insensitive");
 });
 
-// Accounts are created and checked in the browser; nothing about them is shared.
-const memBackend2 = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), _m: m }; };
-const fast = { iterations: 1000 };
+// Profiles are created and kept in the browser; nothing about them is shared.
+const memBackend2 = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
 
-test("accounts: create, sign in, and reject the wrong password", async () => {
+test("profiles: create, list and find, with names and emails cleaned up", async () => {
   const be = memBackend2();
-  const acc = createAccounts(be, fast);
-  const ann = await acc.create({ name: "  Ann   Lee ", email: " Ann.Lee@Utah.edu ", cohort: "Fall 2026", password: " correct-horse ", confirm: "correct-horse" });
+  const acc = createAccounts(be);
+  const ann = await acc.create({ name: "  Ann   Lee ", email: " Ann.Lee@Utah.edu ", cohort: "Fall 2026" });
   assert.deepEqual({ ...ann, sid: "x" }, { sid: "x", name: "Ann Lee", email: "ann.lee@utah.edu", cohort: "Fall 2026" });
   assert.match(ann.sid, /^u[0-9a-f]{16}$/);
   assert.equal(ann.sid, await sidFor("ANN.LEE@utah.edu"), "the id depends only on the email");
-  const ok = await acc.signIn("ANN.lee@utah.edu ", "correct-horse");
-  assert.equal(ok.ok, true);
-  assert.equal(ok.profile.sid, ann.sid);
-  assert.deepEqual(await acc.signIn("ann.lee@utah.edu", "wrong-horse"), { ok: false, reason: "password" });
-  assert.deepEqual(await acc.signIn("ann.lee@utah.edu", ""), { ok: false, reason: "password" });
-  assert.deepEqual(await acc.signIn("nobody@utah.edu", "correct-horse"), { ok: false, reason: "none" });
-  assert.deepEqual(await acc.signIn("", ""), { ok: false, reason: "email" });
-  const stored = be.getItem("ucrew.accounts.v1");
-  assert.equal(stored.includes("correct-horse"), false, "the password itself is never stored");
-  // a fresh instance over the same storage (a page reload) still knows the account
-  assert.equal((await createAccounts(be, fast).signIn("ann.lee@utah.edu", "correct-horse")).ok, true);
+  assert.equal((await acc.find(" ANN.lee@utah.edu ")).sid, ann.sid);
+  assert.equal(await acc.find("nobody@utah.edu"), null);
+  await acc.create({ name: "Ben Ode", email: "ben@utah.edu", cohort: "Spring 2027" });
+  assert.deepEqual(acc.list().map((p) => p.name), ["Ann Lee", "Ben Ode"], "listed by name");
+  assert.notEqual(acc.list()[0].sid, acc.list()[1].sid, "two students on one browser stay separate");
+  // a fresh instance over the same storage (a page reload) still knows them
+  assert.equal(createAccounts(be).list().length, 2);
 });
 
-test("accounts: validation messages and duplicates", async () => {
-  const acc = createAccounts(memBackend2(), fast);
-  const good = { name: "Bo Kim", email: "bo@utah.edu", cohort: "Spring 2027", password: "abcdef", confirm: "abcdef" };
+test("profiles: nothing secret is stored, and older records with a password check still load", async () => {
+  const be = memBackend2();
+  const sid = await sidFor("old@utah.edu");
+  be.setItem("ucrew.accounts.v1", JSON.stringify({ [sid]: { sid, name: "Old Timer", email: "old@utah.edu", cohort: "Fall 2026", salt: "x", check: "y", iter: 1000 } }));
+  const acc = createAccounts(be);
+  assert.deepEqual(acc.list(), [{ sid, name: "Old Timer", email: "old@utah.edu", cohort: "Fall 2026" }], "extra fields are not passed on");
+});
+
+test("profiles: validation messages and duplicates", async () => {
+  const acc = createAccounts(memBackend2());
+  const good = { name: "Bo Kim", email: "bo@utah.edu", cohort: "Spring 2027" };
   const fails = async (patch, code) => {
     await assert.rejects(() => acc.create({ ...good, ...patch }), (e) => e instanceof AccountError && e.code === code, code);
   };
@@ -235,46 +238,33 @@ test("accounts: validation messages and duplicates", async () => {
   await fails({ email: "bo@gmail.com" }, "email");
   await fails({ email: "bo@utah.edu.evil.com" }, "email");
   await fails({ cohort: "" }, "cohort");
-  await fails({ password: "abcde", confirm: "abcde" }, "password");
-  await fails({ confirm: "abcdeg" }, "confirm");
   assert.equal((await acc.create(good)).email, "bo@utah.edu");
   await fails({ email: "BO@utah.edu", name: "Someone Else" }, "exists");
+  assert.equal(acc.list()[0].name, "Bo Kim", "a duplicate never overwrites the saved profile");
   assert.equal(emailProblem("a.b+demo@utah.edu"), null, "plus addresses are fine");
   assert.equal(emailProblem("a@mail.utah.edu"), null, "utah.edu subdomains are fine");
   assert.match(emailProblem("a@utah.com"), /@utah\.edu/);
 });
 
-test("accounts: reset removes the account so it can be created again", async () => {
+test("profiles: removing one clears its history, and the same email gets the same history space back", async () => {
   const be = memBackend2();
-  const acc = createAccounts(be, fast);
-  const base = { name: "Cy Dee", email: "cy@utah.edu", cohort: "Fall 2026", password: "first-pass", confirm: "first-pass" };
+  const acc = createAccounts(be);
+  const base = { name: "Cy Dee", email: "cy@utah.edu", cohort: "Fall 2026" };
   const first = await acc.create(base);
   const hist = createStorage(be, first.sid);
   hist.saveProfile(first);
   hist.saveAttempt({ id: "t1", submittedAt: "2026-10-01T10:00:00Z", answers: [] });
-  assert.equal((await acc.find("CY@utah.edu")).name, "Cy Dee");
   hist.wipe();
-  assert.equal(await acc.remove("cy@utah.edu"), true);
+  assert.equal(await acc.remove("CY@utah.edu"), true);
   assert.equal(await acc.remove("cy@utah.edu"), false);
   assert.equal(await acc.find("cy@utah.edu"), null);
   assert.deepEqual(hist.getAttempts(), []);
   assert.equal(hist.getProfile(), null);
-  const again = await acc.create({ ...base, password: "second-pass", confirm: "second-pass" });
+  const again = await acc.create({ ...base, name: "Cynthia Dee" });
   assert.equal(again.sid, first.sid, "same email, same history namespace, so a restore file still fits");
-  assert.equal((await acc.signIn("cy@utah.edu", "first-pass")).ok, false);
-  assert.equal((await acc.signIn("cy@utah.edu", "second-pass")).ok, true);
 });
 
-test("accounts: two students on one browser stay separate", async () => {
-  const be = memBackend2();
-  const acc = createAccounts(be, fast);
-  const a = await acc.create({ name: "Ann Lee", email: "ann@utah.edu", cohort: "Fall 2026", password: "aaaaaa" });
-  const b = await acc.create({ name: "Ben Ode", email: "ben@utah.edu", cohort: "Fall 2026", password: "bbbbbb" });
-  assert.notEqual(a.sid, b.sid);
-  assert.equal((await acc.signIn("ann@utah.edu", "bbbbbb")).ok, false);
-});
-
-test("accounts: semester choices are generated from the date, or from the config", () => {
+test("profiles: semester choices are generated from the date, or from the config", () => {
   const opts = cohortOptions({}, new Date("2026-12-07T12:00:00Z"));
   const values = opts.map((o) => o.value);
   assert.equal(values[0], "Spring 2027", "newest first, starting with the next semester");

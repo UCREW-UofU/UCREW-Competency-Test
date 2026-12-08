@@ -1,13 +1,6 @@
 import { h, mount } from "../ui/dom.js";
-import { AccountError, MIN_PASSWORD, cohortOptions } from "../core/accounts.js";
+import { AccountError, cohortOptions } from "../core/accounts.js";
 import { createStorage } from "../core/storage.js";
-
-const SIGN_IN_ERRORS = {
-  email: "Enter the email address you signed up with.",
-  none: "There's no account for that email on this computer. If this is your first time here, create an account.",
-  password: "That password doesn't match. Check for typos, or reset it below.",
-  browser: "This browser can't run the sign-in check. Try an up-to-date Chrome, Edge, Safari or Firefox.",
-};
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -21,46 +14,32 @@ export function renderLogin(ctx) {
         h("h1", null, "Competency test"),
         h("p", null, "The fundamentals every U-CREW team member knows. Open notes, no grades."))));
 
-  const show = (mode, prefill = {}) => {
-    mount(root, { signin: signInCard, signup: signUpCard, reset: resetCard }[mode](prefill));
-    root.querySelector("input, select")?.focus();
+  const show = (mode, arg = {}) => {
+    mount(root, { choose: chooseCard, signup: signUpCard, remove: removeCard }[mode](arg));
+    root.querySelector("input, select, .profile-btn")?.focus();
   };
-  const link = (text, mode, prefill) =>
-    h("button", { class: "linkbtn", type: "button", onclick: () => show(mode, typeof prefill === "function" ? prefill() : prefill) }, text);
-  const busy = (button, label, working) => (on) => { button.disabled = on; button.textContent = on ? working : label; };
+  const link = (text, mode, arg) =>
+    h("button", { class: "linkbtn", type: "button", onclick: () => show(mode, typeof arg === "function" ? arg() : arg) }, text);
+  const keepBox = () => h("input", { id: "f-keep", type: "checkbox", checked: true });
+  const keepRow = (box) => h("label", { class: "check", for: "f-keep" }, box, " Keep me signed in on this computer");
 
-  function signInCard({ email = "", notice = "" } = {}) {
-    const error = h("p", { class: "form-error", role: "alert" });
-    const emailIn = h("input", { id: "f-email", name: "email", type: "email", autocomplete: "username", autocapitalize: "none", spellcheck: "false", required: true, value: email });
-    const pass = h("input", { id: "f-pass", name: "password", type: "password", autocomplete: "current-password", required: true });
-    const keep = h("input", { id: "f-keep", type: "checkbox" });
-    const go = h("button", { class: "btn primary big", type: "submit" }, "Sign in");
-    const setBusy = busy(go, "Sign in", "Signing in...");
-
-    const submit = async (event) => {
-      event.preventDefault();
-      error.textContent = "";
-      setBusy(true);
-      let res;
-      try { res = await accounts.signIn(emailIn.value, pass.value); } catch { res = { ok: false, reason: "browser" }; }
-      setBusy(false);
-      if (res.ok) return onSignedIn(res.profile, keep.checked);
-      error.textContent = SIGN_IN_ERRORS[res.reason] || SIGN_IN_ERRORS.password;
-      if (res.reason === "password") { pass.value = ""; pass.focus(); }
-    };
-
+  function chooseCard({ notice = "" } = {}) {
+    const profiles = accounts.list();
+    if (!profiles.length) return signUpCard({ notice });
+    const keep = keepBox();
     return h("section", { class: "login-card" },
-      h("h2", null, "Sign in"),
+      h("h2", null, "Welcome back"),
       notice && h("div", { class: "notice", role: "status" }, notice),
-      h("form", { class: "form", onsubmit: submit, novalidate: true },
-        h("label", { for: "f-email" }, "Email"), emailIn,
-        h("label", { for: "f-pass" }, "Password"), pass,
-        h("label", { class: "check", for: "f-keep" }, keep, " Keep me signed in on this computer"),
-        error,
-        h("div", { class: "actions" }, go)),
-      h("p", { class: "fine" }, "First time here? ", link("Create an account", "signup", () => ({ email: emailIn.value }))),
-      h("p", { class: "fine" }, "Forgot your password? ", link("Reset it on this computer", "reset", () => ({ email: emailIn.value })),
-        ". Don't tick \"keep me signed in\" on a shared computer."));
+      h("p", { class: "fine" }, "Pick your name to continue."),
+      h("ul", { class: "profile-list" },
+        profiles.map((p) => h("li", { class: "profile-row" },
+          h("button", { class: "btn profile-btn", type: "button", "data-email": p.email, onclick: () => onSignedIn(p, keep.checked) },
+            h("span", { class: "profile-name" }, p.name),
+            h("span", { class: "profile-cohort" }, p.cohort === "Demo" ? "Practice" : p.cohort)),
+          h("button", { class: "linkbtn", type: "button", "aria-label": `Remove ${p.name} from this computer`, onclick: () => show("remove", { profile: p }) }, "Remove")))),
+      h("div", { class: "form" }, keepRow(keep)),
+      h("p", { class: "fine" }, "New here? ", link("Create a profile", "signup")),
+      h("p", { class: "fine" }, "Sharing this computer? Untick \"keep me signed in\" and sign out when you finish. Profiles have no password."));
   }
 
   function signUpCard({ email = "", notice = "" } = {}) {
@@ -70,90 +49,59 @@ export function renderLogin(ctx) {
     const cohort = h("select", { id: "f-cohort", name: "cohort", required: true },
       h("option", { value: "" }, "Choose a semester"),
       cohortOptions(config).map((o) => h("option", { value: o.value }, o.label)));
-    const pass = h("input", { id: "f-pass", name: "password", type: "password", autocomplete: "new-password", required: true, minlength: String(MIN_PASSWORD) });
-    const pass2 = h("input", { id: "f-pass2", name: "confirm", type: "password", autocomplete: "new-password", required: true });
-    const keep = h("input", { id: "f-keep", type: "checkbox" });
-    const go = h("button", { class: "btn primary big", type: "submit" }, "Create account");
-    const setBusy = busy(go, "Create account", "Creating...");
+    const keep = keepBox();
+    const go = h("button", { class: "btn primary big", type: "submit" }, "Start");
+    const hasProfiles = accounts.list().length > 0;
 
     const submit = async (event) => {
       event.preventDefault();
       error.textContent = "";
-      setBusy(true);
+      go.disabled = true;
       try {
-        const profile = await accounts.create({ name: name.value, email: emailIn.value, cohort: cohort.value, password: pass.value, confirm: pass2.value });
-        setBusy(false);
+        const profile = await accounts.create({ name: name.value, email: emailIn.value, cohort: cohort.value });
         return onSignedIn(profile, keep.checked);
       } catch (err) {
-        setBusy(false);
-        error.textContent = err instanceof AccountError ? err.message : "This browser can't create the account. Try an up-to-date Chrome, Edge, Safari or Firefox.";
-        const field = { name, email: emailIn, cohort, password: pass, confirm: pass2 }[err && err.code];
+        go.disabled = false;
+        error.textContent = err instanceof AccountError ? err.message : "This browser can't save a profile. Try an up-to-date Chrome, Edge, Safari or Firefox.";
+        const field = { name, email: emailIn, cohort }[err && err.code];
         if (field) field.focus();
-        if (err && (err.code === "password" || err.code === "confirm")) { pass.value = ""; pass2.value = ""; }
       }
     };
 
     return h("section", { class: "login-card" },
-      h("h2", null, "Create your account"),
+      h("h2", null, "Create your profile"),
       notice && h("div", { class: "notice", role: "status" }, notice),
-      h("p", { class: "fine" }, `Your account and test history stay in this browser. Nothing is sent anywhere until you email your results to ${who}.`),
+      h("p", { class: "fine" }, `Your profile and test history stay in this browser. Nothing is sent anywhere until you email your results to ${who}. There's no password, so use your own computer.`),
       h("form", { class: "form", onsubmit: submit, novalidate: true },
         h("label", { for: "f-name" }, "Full name"), name,
         h("label", { for: "f-email" }, "Utah email"), emailIn,
         h("p", { class: "fine" }, `Use the address you'll send your results from. ${who} matches your tests to you by this address, so type it carefully.`),
         h("label", { for: "f-cohort" }, "Semester you started at U-CREW"), cohort,
-        h("label", { for: "f-pass" }, "Password"), pass,
-        h("p", { class: "fine" }, `At least ${MIN_PASSWORD} characters. Nobody can look it up. If you forget it, you can reset it, which clears the history saved on this computer.`),
-        h("label", { for: "f-pass2" }, "Type the password again"), pass2,
-        h("label", { class: "check", for: "f-keep" }, keep, " Keep me signed in on this computer"),
+        keepRow(keep),
         error,
         h("div", { class: "actions" }, go)),
-      h("p", { class: "fine" }, "Already have an account? ", link("Sign in", "signin", () => ({ email: emailIn.value }))));
+      hasProfiles && h("p", { class: "fine" }, "Already have a profile on this computer? ", link("Choose it", "choose")));
   }
 
-  function resetCard({ email = "" } = {}) {
-    const error = h("p", { class: "form-error", role: "alert" });
-    const emailIn = h("input", { id: "f-email", name: "email", type: "email", autocomplete: "username", autocapitalize: "none", spellcheck: "false", required: true, value: email });
-    const confirmBox = h("div", { class: "confirm-box" });
-    const go = h("button", { class: "btn primary big", type: "submit" }, "Continue");
-
-    const submit = async (event) => {
-      event.preventDefault();
-      error.textContent = "";
-      confirmBox.replaceChildren();
-      const account = await accounts.find(emailIn.value);
-      if (!account) {
-        error.textContent = "There's no account for that email on this computer. Create one instead.";
-        return;
-      }
-      const mine = createStorage(undefined, account.sid);
-      const attempts = mine.getAttempts();
-      const unsent = attempts.filter((a) => !a.sentAt).length;
-      const lost = attempts.length
-        ? `This deletes the account and ${plural(attempts.length, "test")} saved in this browser${unsent ? `, including ${plural(unsent, "test")} you haven't emailed yet. Those can't be recovered` : ""}.`
-        : "This deletes the account from this browser. No tests are saved on it.";
-      confirmBox.append(
-        h("div", { class: "notice", role: "status" }, lost),
-        h("p", { class: "fine" }, `You'll create the account again with a new password. ${who} can send you a file that restores tests he has already received.`),
-        h("div", { class: "actions" },
-          h("button", { class: "btn primary", type: "button", onclick: async () => {
-            mine.wipe();
-            await accounts.remove(account.email);
-            show("signup", { email: account.email, notice: "Account deleted from this browser. Create it again with a new password." });
-          } }, "Delete and start over"),
-          h("button", { class: "btn", type: "button", onclick: () => confirmBox.replaceChildren() }, "Cancel")));
-    };
-
+  function removeCard({ profile }) {
+    const mine = createStorage(undefined, profile.sid);
+    const attempts = mine.getAttempts();
+    const unsent = attempts.filter((a) => !a.sentAt).length;
+    const lost = attempts.length
+      ? `This removes ${profile.name} and ${plural(attempts.length, "test")} saved in this browser${unsent ? `, including ${plural(unsent, "test")} not emailed yet. Those can't be recovered` : ""}.`
+      : `This removes ${profile.name} from this browser. No tests are saved on it.`;
     return h("section", { class: "login-card" },
-      h("h2", null, "Reset your account on this computer"),
-      h("p", { class: "fine" }, "Passwords are stored only in this browser, so nobody can look yours up or change it for you. Resetting deletes the account and the history saved here, then you create it again."),
-      h("form", { class: "form", onsubmit: submit, novalidate: true },
-        h("label", { for: "f-email" }, "Email"), emailIn,
-        error,
-        h("div", { class: "actions" }, go)),
-      confirmBox,
-      h("p", { class: "fine" }, link("Back to sign in", "signin", () => ({ email: emailIn.value }))));
+      h("h2", null, "Remove this profile?"),
+      h("div", { class: "notice", role: "status" }, lost),
+      h("p", { class: "fine" }, `You can create the profile again with the same email. ${who} can send you a file that restores tests he has already received.`),
+      h("div", { class: "actions confirm-actions" },
+        h("button", { class: "btn primary", type: "button", onclick: async () => {
+          mine.wipe();
+          await accounts.remove(profile.email);
+          show("choose", { notice: `${profile.name} was removed from this computer.` });
+        } }, "Remove profile"),
+        h("button", { class: "btn", type: "button", onclick: () => show("choose") }, "Cancel")));
   }
 
-  show("signin");
+  show("choose");
 }

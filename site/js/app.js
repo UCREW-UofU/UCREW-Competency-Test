@@ -39,7 +39,7 @@ function goHome() {
 function useStudent(profile) {
   ctx.storage = createStorage(undefined, profile.sid);
   ctx.profile = profile; // fallback if browser storage is wiped while this tab stays signed in
-  ctx.storage.saveProfile(profile); // the account is the source of truth for name, email and cohort
+  ctx.storage.saveProfile(profile); // the profile is the source of truth for name, email and cohort
   if (ctx.config) ctx.storage.prune(cutoffDate(ctx.config)); // history older than the retention window is dropped from this browser
 }
 

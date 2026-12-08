@@ -195,7 +195,10 @@ a { color: var(--crimson-deep); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-/* Reset confirmation on the sign-in screen */
-.confirm-box { margin-top: 18px; }
-.confirm-box .fine { margin-top: 10px; }
-.confirm-box .actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 16px; }
+/* Profile picker on the sign-in screen */
+.profile-list { list-style: none; margin: 14px 0 6px; padding: 0; display: grid; gap: 10px; }
+.profile-row { display: flex; align-items: center; gap: 12px; }
+.profile-btn { flex: 1; justify-content: space-between; min-height: 52px; font-size: 1.05rem; text-align: left; }
+.profile-btn:hover { border-color: var(--crimson); }
+.profile-cohort { font-weight: 400; color: var(--muted); font-size: .9rem; }
+.confirm-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 4px; }

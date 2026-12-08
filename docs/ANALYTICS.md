@@ -86,8 +86,8 @@ python analytics/ingest.py analytics/sample --workbook analytics/sample.xlsx
 
 ## Cohorts
 
-Each student picks their cohort (the semester they started) when they create an account, so it is the same on every test unless they
-sign up again with a different one. The **By Cohort** sheet and the cohort filter use it. Results from students who chose
+Each student picks their cohort (the semester they started) when they create a profile, so it is the same on every test unless they
+create the profile again with a different one. The **By Cohort** sheet and the cohort filter use it. Results from students who chose
 "Just trying it out" (cohort `Demo`) are skipped unless you pass `--include-demo`.
 
 ## Checking who is who
