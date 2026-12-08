@@ -16,6 +16,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 from ucrew_bank import load_meta, load_questions, question_hash  # noqa: E402
 
 
+FIRST = ["Maya", "Ethan", "Sofia", "Jonah", "Priya", "Caleb", "Lena", "Mateo", "Hana", "Owen", "Zara", "Isaac", "Nora", "Diego",
+         "Tessa", "Amir", "Ruth", "Kai", "Elise", "Bram", "Naomi", "Tariq", "Violet", "Felix", "Anika", "Hugo", "Mei", "Silas",
+         "Dalia", "Rowan"]
+LAST = ["Okafor", "Lindqvist", "Ramirez", "Whitaker", "Nakamura", "Bellamy", "Castellano", "Hollis", "Tran", "Brandt", "Qureshi",
+        "Ferreira", "Aldous", "Yoon", "Marchetti", "Osei", "Pruitt", "Salazar", "Kowalski", "Thorne", "Abara", "Vance", "Iyer",
+        "Dunmore", "Huang", "Esposito", "Larkin", "Mbeki", "Stroud", "Nguyen"]
+
+
+def sample_name(i: int) -> str:
+    """Distinct, plausible fake names (the emails stay student01@utah.edu ...)."""
+    return f"{FIRST[(i - 1) % len(FIRST)]} {LAST[(i * 7 - 1) % len(LAST)]}" + (f" {(i - 1) // len(FIRST) + 1}" if i > len(FIRST) else "")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
@@ -55,7 +68,7 @@ def main():
                                     "t": rnd.randint(8, 90) + (40 if flag == "l" else 0),
                                     "o": "".join(rnd.sample([o["id"] for o in q["options"]], len(q["options"])))})
             obj = {"schema": 1, "app": "ucrew-competency-test", "attempt_id": str(uuid.UUID(int=rnd.getrandbits(128))),
-                   "name": f"Sample Student {i:02d}", "email": f"student{i:02d}@utah.edu", "cohort": cohort,
+                   "name": sample_name(i), "email": f"student{i:02d}@utah.edu", "cohort": cohort,
                    "started_at": (when - dt.timedelta(minutes=25)).isoformat() + "Z", "submitted_at": when.isoformat() + "Z",
                    "bank_version": "sample", "answers": answers}
             (out / f"ucrew-results_student{i:02d}_t{test_no}.json").write_text(json.dumps(obj, indent=1))

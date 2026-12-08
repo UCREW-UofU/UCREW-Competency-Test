@@ -16,4 +16,3 @@ __pycache__/
 *.pyc
 .DS_Store
 
-# Student sign-in details (plaintext passwords). Never commit.

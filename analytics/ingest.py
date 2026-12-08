@@ -110,13 +110,26 @@ def extract(path: Path) -> list[tuple[str, dict | Exception]]:
     return out
 
 
-def iter_files(paths: list[str]):
+READABLE = {".json", ".txt", ".eml"}
+HINTS = {
+    ".msg": "Outlook .msg is not readable: save the email's .json attachment instead, "
+            "or paste the code block from the email body into a .txt file",
+    ".docx": "Word files are not readable: paste the code block into a .txt file instead",
+    ".pdf": "PDFs are not readable: save the student's .json attachment or paste the code block into a .txt file",
+}
+
+
+def iter_files(paths: list[str], ignored: list[Path] | None = None):
+    """Yield files ingest can read. Files in a folder with other extensions are appended to `ignored`."""
     for p in map(Path, paths):
         if p.is_dir():
             for f in sorted(p.rglob("*")):
-                if f.is_file() and f.suffix.lower() in {".json", ".txt", ".eml"} and not f.name.startswith("~$"):
-                    if f.resolve() != DEFAULT_WORKBOOK:
-                        yield f
+                if not f.is_file() or f.name.startswith(("~$", ".")) or f.resolve() == DEFAULT_WORKBOOK:
+                    continue
+                if f.suffix.lower() in READABLE:
+                    yield f
+                elif f.suffix.lower() != ".xlsx" and ignored is not None:
+                    ignored.append(f)
         elif p.is_file():
             yield p
         else:
@@ -250,10 +263,16 @@ def main(argv: list[str] | None = None) -> int:
     have = {a["attempt_id"] for a in store.attempts}
     now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
 
-    added = dup = bad = regraded_total = skipped_demo = 0
+    added = dup = bad = regraded_total = skipped_demo = empty = 0
     seen_this_run: set[str] = set()
-    for f in iter_files(args.paths):
-        for label, result in extract(f):
+    ignored: list[Path] = []
+    for f in iter_files(args.paths, ignored):
+        found = extract(f)
+        if not found:
+            empty += 1
+            hint = HINTS.get(f.suffix.lower(), "no .json attachment or results code in it")
+            print(f"  EMPTY   {f.name}: {hint}")
+        for label, result in found:
             if isinstance(result, Exception):
                 bad += 1
                 print(f"  ERROR   {label}: {result}")
@@ -288,7 +307,14 @@ def main(argv: list[str] | None = None) -> int:
         build_workbook(wb_path, store, meta, bank)
         print(f"Workbook saved: {wb_path}")
     demo_note = f", {skipped_demo} demo skipped" if skipped_demo else ""
+    demo_note += f", {empty} with no results in them" if empty else ""
     print(f"{added} new, {dup} duplicate, {bad} unreadable{demo_note}. Total attempts: {len(store.attempts)}.")
+    if ignored:
+        print(f"\n{len(ignored)} file(s) in the folder were NOT read (ingest reads .json, .txt and .eml):")
+        for f in ignored[:20]:
+            print(f"  - {f.name}: {HINTS.get(f.suffix.lower(), 'unsupported type')}")
+        if len(ignored) > 20:
+            print(f"  ... and {len(ignored) - 20} more")
     if regraded_total:
         print(f"Note: {regraded_total} answer(s) were re-graded from the bank because the student's file disagreed.")
     warnings = identity_warnings(store)

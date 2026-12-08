@@ -103,6 +103,60 @@ def _att(aid, name, email, cohort):
     return {"attempt_id": aid, "name": name, "email": email, "cohort": cohort}
 
 
+class Unreadable(unittest.TestCase):
+    """Files ingest cannot read must be reported, never silently dropped."""
+
+    def setUp(self):
+        self._t = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._t.name)
+        ub.build(out_dir=self.tmp / "site-data")
+        subprocess.run([sys.executable, str(MAKE), str(self.tmp / "in"), "--students", "1"], check=True, capture_output=True)
+        self.wb = self.tmp / "results.xlsx"
+
+    def tearDown(self):
+        self._t.cleanup()
+
+    def run_ingest(self):
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = ingest.main([str(self.tmp / "in"), "--workbook", str(self.wb)])
+        return code, buf.getvalue()
+
+    def test_msg_and_other_files_in_a_folder_are_listed(self):
+        (self.tmp / "in" / "Results from Ann.msg").write_bytes(b"\xd0\xcf\x11\xe0 binary outlook message")
+        (self.tmp / "in" / "scores.pdf").write_bytes(b"%PDF-1.4")
+        code, out = self.run_ingest()
+        self.assertEqual(code, 0, "the readable files still load")
+        self.assertIn("2 file(s) in the folder were NOT read", out)
+        self.assertIn("Results from Ann.msg", out)
+        self.assertIn("save the email's .json attachment", out)
+        self.assertIn("scores.pdf", out)
+        self.assertIn("2 new", out)
+
+    def test_clean_folder_has_no_unread_notice(self):
+        code, out = self.run_ingest()
+        self.assertEqual(code, 0)
+        self.assertNotIn("NOT read", out)
+
+    def test_hidden_files_and_the_workbook_are_not_reported(self):
+        (self.tmp / "in" / ".DS_Store").write_bytes(b"x")
+        (self.tmp / "in" / "old.xlsx").write_bytes(b"x")
+        self.assertNotIn("NOT read", self.run_ingest()[1])
+
+    def test_named_msg_file_reports_empty(self):
+        msg = self.tmp / "Results.msg"
+        msg.write_bytes(b"\xd0\xcf\x11\xe0 binary outlook message")
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            ingest.main([str(msg), "--workbook", str(self.wb)])
+        self.assertIn("EMPTY   Results.msg", buf.getvalue())
+        self.assertIn("save the email's .json attachment", buf.getvalue())
+
+
 class Identity(unittest.TestCase):
     """Students type their own details, so ingest flags anything that looks like a typo or a duplicate."""
 

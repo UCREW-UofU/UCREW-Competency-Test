@@ -17,8 +17,10 @@ Until a student emails a result there is nothing to load. To see the workbook wi
 1. Students email you their results (a `.json` attachment, and a backup code in the email body).
 2. Put the files somewhere together, for example `analytics/inbox/` (git-ignored). Any of these work:
    - the `.json` attachments saved from the emails
-   - emails saved as `.eml` (drag them out of Outlook into the folder)
+   - emails saved as `.eml`, if your mail app can export that (Gmail: "Download message"; some Outlook versions: Download)
    - a text file with the pasted results code
+
+   Outlook `.msg` files can't be read: save the `.json` attachment (right-click > Save As) or paste the code block into a `.txt` file instead. Ingest lists any file it skipped (and why) at the end of the run, so nothing drops out unnoticed.
 3. Run:
 
    ```bash
