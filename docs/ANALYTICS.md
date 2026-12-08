@@ -56,6 +56,7 @@ so older tests whose questions changed show a "reworded since" note.
 | **Section Summary** | See accuracy by area, and how students say they answered. Yellow cells filter by cohort and test number. |
 | **By Cohort** | Compare cohorts area by area. |
 | **Progress** | See accuracy by test number: test 1 is each student's baseline, later tests show change. The best view for "did training work?" |
+| **Trends** | See five line charts and their tables: accuracy by month, by test number with a line per cohort, each area by month, how students answered by test number, and every student's path. Pick an area in the yellow cell to trend one area in charts 1 and 2. |
 | **Student Progress** | See each student's first vs latest test and their latest result by area. |
 | **Item Analysis** | Find questions that are too hard, too easy, or keyed wrong, and which wrong options students pick. |
 | **Attempts**, **Responses** | Raw data: one row per test, one row per answer (including the option order the student saw). |
@@ -79,12 +80,30 @@ so copy anything you want to keep to your own sheet (your own sheets are never t
 Pivot tables and your own charts on new sheets work as usual: point them at `Responses` (one row per answer, with
 cohort, test number, area, correct and how-answered columns).
 
+## Reading the Trends sheet
+
+- **Month charts** group tests by the month they were submitted (UTC). Each point pools every answer behind it, so a month with a
+  few tests is noisy: those rows are grey italic (fewer than 5 tests).
+- **Gaps are real.** A cohort has no point where it took no test (a new cohort starts partway along; a cohort stops when its students
+  leave). The tables leave those cells empty on purpose, because Excel would plot a blank formula as 0%.
+- **Cohort lines are capped at the 7 most recent cohorts** to stay readable. The tables keep every cohort.
+- **Compare like with like.** A cohort that starts higher on test 1 is not necessarily learning faster; look at the climb, not the level.
+- The charts and tables are rebuilt on every run from the Attempts and Responses sheets. Don't edit them; copy what you need.
+
 ## Try it with fake data
 
 ```bash
-python analytics/make_sample_data.py analytics/sample --students 30
+python analytics/make_sample_data.py analytics/sample --students 30 --history
 python analytics/ingest.py analytics/sample --workbook analytics/sample.xlsx
 ```
+
+`--history` spreads the fake students over four semester cohorts, so the Trends sheet has months and test numbers to draw. Leave it off
+for the quick version (every student takes two tests).
+
+## Look and logo
+
+Sheets use the same colors as the student site and the official U-CREW logo (`analytics/assets/ucrew-logo.png`, rendered from
+`site/assets/ucrew-logo.svg`). The raw `Attempts` and `Responses` sheets stay plain on purpose, since you may edit them.
 
 ## Cohorts
 

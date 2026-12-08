@@ -11,10 +11,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from openpyxl import Workbook, load_workbook
-from openpyxl.chart import BarChart, LineChart, Reference
+from openpyxl.chart import BarChart, LineChart, Reference, Series
+from openpyxl.chart.marker import Marker
+from openpyxl.chart.shapes import GraphicalProperties
 from openpyxl.formatting.rule import ColorScaleRule, FormulaRule
-from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter as L
+from openpyxl.utils.units import pixels_to_EMU
 from openpyxl.worksheet.datavalidation import DataValidation
 
 FLAG_NAMES = {"k": "Knew it", "l": "Looked it up", "g": "Guessed"}
@@ -23,11 +26,12 @@ S_README = "README"
 S_SECTION = "Section Summary"
 S_COHORT = "By Cohort"
 S_PROGRESS = "Progress"
+S_TRENDS = "Trends"
 S_STUDENT = "Student Progress"
 S_ITEM = "Item Analysis"
 S_ATTEMPTS = "Attempts"
 S_RESPONSES = "Responses"
-GENERATED = [S_README, S_SECTION, S_COHORT, S_PROGRESS, S_STUDENT, S_ITEM, S_ATTEMPTS, S_RESPONSES]
+GENERATED = [S_README, S_SECTION, S_COHORT, S_PROGRESS, S_TRENDS, S_STUDENT, S_ITEM, S_ATTEMPTS, S_RESPONSES]
 
 ATTEMPT_HEADERS = ["Attempt ID", "Name", "Email", "Cohort", "Attempt #", "Started (UTC)", "Submitted (UTC)",
                    "Bank version", "Questions", "Correct", "Accuracy", "Source", "Ingested (UTC)"]
@@ -35,17 +39,27 @@ RESPONSE_HEADERS = ["Attempt ID", "Email", "Cohort", "Attempt #", "Submitted (UT
                     "Question ID", "Version", "Current version?", "Chosen", "Correct answer", "Correct",
                     "How answered", "Seconds", "Question", "Option order"]
 
+# Theme: the same colors as the student site (site/css/styles.css) and the official U-CREW logo.
 FONT = "Arial"
-CRIMSON = "B30000"
+TITLE_FONT = "Georgia"  # the site's heading font is a serif; Georgia is its fallback
+CRIMSON = "BE0000"
+INK = "394141"
+MUTED = "5D6C6C"
+RULE = "D3D9D9"
+PAPER = "EEF0F0"
+LOGO = Path(__file__).resolve().parent / "assets" / "ucrew-logo.png"
+LOGO_H = 42  # px; the PNG is 700x159
 f_base = Font(name=FONT, size=10)
 f_bold = Font(name=FONT, size=10, bold=True)
 f_head = Font(name=FONT, size=10, bold=True, color="FFFFFF")
-f_title = Font(name=FONT, size=14, bold=True)
-f_note = Font(name=FONT, size=9, italic=True, color="595959")
+f_title = Font(name=TITLE_FONT, size=16, bold=True, color=INK)
+f_section = Font(name=TITLE_FONT, size=12, bold=True, color=INK)
+f_note = Font(name=FONT, size=9, italic=True, color=MUTED)
 f_input = Font(name=FONT, size=10, color="0000FF", bold=True)
 fill_head = PatternFill("solid", fgColor=CRIMSON)
 fill_input = PatternFill("solid", fgColor="FFFF00")
-fill_total = PatternFill("solid", fgColor="E7E9EE")
+fill_total = PatternFill("solid", fgColor=PAPER)
+TAB_COLORS = {"analysis": CRIMSON, "readme": INK, "data": "8A9696"}
 PCT = "0%"
 DATETIME = "yyyy-mm-dd hh:mm"
 DATE = "yyyy-mm-dd"
@@ -112,7 +126,7 @@ def _widths(ws, widths):
 def _font_all(ws):
     for row in ws.iter_rows():
         for cell in row:
-            if cell.font is None or cell.font.name != FONT:
+            if cell.font is None or cell.font.name not in (FONT, TITLE_FONT):
                 cell.font = Font(name=FONT, size=cell.font.size if cell.font and cell.font.size else 10,
                                  bold=cell.font.bold if cell.font else False,
                                  italic=cell.font.italic if cell.font else False,
@@ -181,6 +195,52 @@ def _dtnaive(v):
     return v.replace(tzinfo=None) if isinstance(v, dt.datetime) and v.tzinfo else v
 
 
+# ---------------------------------------------------------------- brand
+def _add_logo(ws) -> bool:
+    """Put the U-CREW logo in A1. Returns False (and writes nothing) if the logo or Pillow is missing."""
+    if not LOGO.exists():
+        return False
+    try:
+        from openpyxl.drawing.image import Image
+        from openpyxl.drawing.spreadsheet_drawing import AnchorMarker, OneCellAnchor
+        from openpyxl.drawing.xdr import XDRPositiveSize2D
+        img = Image(str(LOGO))
+    except Exception:  # noqa: BLE001 - no Pillow: the sheet just gets a text title
+        return False
+    w = round(LOGO_H * img.width / img.height)
+    img.width, img.height = w, LOGO_H
+    img.anchor = OneCellAnchor(_from=AnchorMarker(col=0, row=0, colOff=pixels_to_EMU(6), rowOff=pixels_to_EMU(2)),
+                               ext=XDRPositiveSize2D(pixels_to_EMU(w), pixels_to_EMU(LOGO_H)))
+    ws.add_image(img)
+    ws.row_dimensions[1].height = 34
+    ws.column_dimensions["A"].width = max(ws.column_dimensions["A"].width or 0, 27)  # the logo fits inside column A
+    return True
+
+
+def _rule(ws, ncols):
+    """The site's top bar has a thick Utah-red rule under it."""
+    for c in range(1, ncols + 1):
+        ws.cell(row=1, column=c).border = Border(bottom=Side(style="thick", color=CRIMSON))
+
+
+def _brand(ws, ncols=18):
+    """Logo in A1, the sheet title beside it in B1, red rule under the row (like the site's top bar)."""
+    title = ws["A1"].value
+    has_logo = _add_logo(ws)
+    if has_logo:
+        ws["A1"] = None
+        cell = ws["B1"]
+        cell.alignment = Alignment(vertical="center", indent=1)
+    else:
+        cell = ws["A1"]
+        cell.alignment = Alignment(vertical="center")
+        ws.row_dimensions[1].height = 28
+    cell.value = title
+    cell.font = f_title
+    _rule(ws, ncols)
+    ws.sheet_properties.tabColor = TAB_COLORS["analysis"]
+
+
 # ---------------------------------------------------------------- build
 def build_workbook(path: Path, store: Store, meta: dict, bank: dict) -> None:
     sections = meta["sections"]
@@ -219,9 +279,15 @@ def build_workbook(path: Path, store: Store, meta: dict, bank: dict) -> None:
     _section_summary(sheets[S_SECTION], sections, parts, cohorts, max_attempt)
     _cohort_sheet(sheets[S_COHORT], sections, cohorts)
     _progress(sheets[S_PROGRESS], sections, cohorts, max_attempt)
+    _trends(sheets[S_TRENDS], sections, attempts, store.responses, attempt_no, by_id, cohorts)
     _students(sheets[S_STUDENT], sections, attempts, per_student)
     _items(sheets[S_ITEM], sections, store.responses, bank, titles)
 
+    for name in (S_SECTION, S_COHORT, S_PROGRESS, S_TRENDS, S_STUDENT, S_ITEM):
+        _brand(sheets[name], 14 if name == S_TRENDS else 18)
+    sheets[S_README].sheet_properties.tabColor = TAB_COLORS["readme"]
+    for name in (S_ATTEMPTS, S_RESPONSES):
+        sheets[name].sheet_properties.tabColor = TAB_COLORS["data"]
     for ws in sheets.values():
         _font_all(ws)
     wb.calculation.fullCalcOnLoad = True
@@ -232,6 +298,8 @@ def build_workbook(path: Path, store: Store, meta: dict, bank: dict) -> None:
 
 def _readme(ws):
     lines = [
+        ("", f_base),
+        ("", f_base),
         ("UCREW competency test: results workbook", f_title),
         ("", f_base),
         ("How this file is updated", f_bold),
@@ -242,6 +310,7 @@ def _readme(ws):
         ("Section Summary: accuracy and self-reported 'how answered' by area. Use the yellow filters for cohort and test number.", f_base),
         ("By Cohort: accuracy by area for each cohort. Compare cohorts, or see how a cohort did on what you trained.", f_base),
         ("Progress: accuracy by test number (1st test, 2nd test...). This is the closest view of whether training is working.", f_base),
+        ("Trends: line charts of accuracy over calendar time, by test number for each cohort, by area, and for every student. Pick an area in the yellow cell.", f_base),
         ("Student Progress: each student's first vs latest test, and their latest result by area.", f_base),
         ("Item Analysis: how every question performs (too hard, too easy, suspicious key). Use it to fix the bank.", f_base),
         ("Attempts and Responses: the raw data. One row per test, and one row per answer.", f_base),
@@ -256,6 +325,11 @@ def _readme(ws):
     for i, (text, font) in enumerate(lines, start=1):
         ws.cell(row=i, column=1, value=text).font = font
     ws.column_dimensions["A"].width = 130
+    ws.sheet_view.showGridLines = False
+    if _add_logo(ws):
+        ws.row_dimensions[1].height = 34
+        _rule(ws, 1)
+        ws.column_dimensions["A"].width = 130
 
 
 def _attempts(ws, attempts, attempt_no):
@@ -359,6 +433,8 @@ def _section_summary(ws, sections, parts, cohorts, max_attempt):
     _chart_base(chart, "Accuracy by area", "Accuracy")
     chart.add_data(Reference(ws, min_col=5, min_row=6, max_row=last), titles_from_data=True)
     chart.set_categories(Reference(ws, min_col=2, min_row=first, max_row=last))
+    chart.series[0].graphicalProperties = GraphicalProperties(solidFill=CRIMSON)
+    chart.series[0].graphicalProperties.line.solidFill = CRIMSON
     chart.y_axis.scaling.min, chart.y_axis.scaling.max = 0, 1
     chart.y_axis.number_format = "0%"
     chart.legend = None
@@ -434,6 +510,7 @@ def _progress(ws, sections, cohorts, max_attempt):
     _chart_base(chart, "Overall accuracy by test number", "Accuracy", "Test #")
     chart.add_data(Reference(ws, min_col=4, min_row=6, max_row=last), titles_from_data=True)
     chart.set_categories(Reference(ws, min_col=1, min_row=first, max_row=last))
+    _style_series(chart.series[0], CRIMSON, width_pt=3, size=7)
     chart.y_axis.scaling.min, chart.y_axis.scaling.max = 0, 1
     chart.y_axis.number_format = "0%"
     chart.legend = None
@@ -548,3 +625,298 @@ def _items(ws, sections, responses, bank, titles):
     ws.auto_filter.ref = f"A4:{L(len(head))}{max(5, end)}"
     _widths(ws, [12, 10, 11, 30, 70, 9, 9, 10, 9, 11, 9, 9, 9, 9, 9, 9, 22])
     ws.freeze_panes = "B5"
+
+
+# ---------------------------------------------------------------- trends
+SERIES_COLORS = ["394141", "0B5CAD", "A64B00", "17704F", "7A3E9D", "B38600", "008C95", "C2185B", "6D4C41"]
+CHART_COHORTS = 7        # the chart shows the most recent cohorts; the table keeps all of them
+CHART_ROWS = 19          # rows reserved for a chart (default row height 20 px)
+LIST_COL = 30            # column AD holds the area dropdown list
+MIN_TESTS = 5            # months with fewer tests are shown grey: too few to read much into
+
+
+def _style_series(s, color, width_pt=1.75, marker=True, size=6, dash=None):
+    s.smooth = False
+    s.graphicalProperties = GraphicalProperties()
+    s.graphicalProperties.line.solidFill = color
+    s.graphicalProperties.line.width = int(width_pt * 12700)
+    if dash:
+        s.graphicalProperties.line.dashStyle = dash
+    if marker:
+        s.marker = Marker(symbol="circle", size=size)
+        s.marker.graphicalProperties = GraphicalProperties(solidFill=color)
+        s.marker.graphicalProperties.line.solidFill = color
+    else:
+        s.marker = Marker(symbol="none")
+
+
+def _trend_chart(ws, title, ytitle, xtitle, anchor, ymin=0.2, legend=True, width=27, height=9.2):
+    ch = LineChart()
+    _chart_base(ch, title, ytitle, xtitle)
+    ch.y_axis.scaling.min, ch.y_axis.scaling.max = ymin, 1
+    ch.y_axis.majorUnit = 0.1
+    ch.y_axis.number_format = "0%"
+    ch.x_axis.auto = False
+    ch.display_blanks = "gap"
+    ch.width, ch.height = width, height
+    if legend:
+        ch.legend.position = "b"
+    else:
+        ch.legend = None
+    ws.add_chart(ch, anchor)
+    return ch
+
+
+def _col_series(ws, col, hdr, last, color, **kw):
+    s = Series(Reference(ws, min_col=col, min_row=hdr + 1, max_row=last), title=str(ws.cell(row=hdr, column=col).value))
+    _style_series(s, color, **kw)
+    return s
+
+
+def _cats(ch, ref):
+    """Set the x labels on every series (must run after the series are added)."""
+    for s in ch.series:
+        s.cat = None
+    ch.set_categories(ref)
+
+
+def _trend_head(ws, row, title, note):
+    ws.cell(row=row, column=1, value=title).font = f_section
+    ws.cell(row=row + 1, column=1, value=note).font = f_note
+
+
+def _trend_table_style(ws, hdr, last, ncols, first_val_col, head_height=34, scale=True):
+    _style_header(ws, hdr, ncols, head_height)
+    for c in range(2, ncols + 1):
+        ws.cell(row=hdr, column=c).alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    for r in range(hdr + 1, last + 1):
+        for c in range(1, ncols + 1):
+            cell = ws.cell(row=r, column=c)
+            cell.border = Border(bottom=Side(style="thin", color=RULE))
+            if c >= 2:
+                cell.alignment = Alignment(horizontal="center")
+    for r in range(hdr + 1, last + 1):
+        for c in range(first_val_col, ncols + 1):
+            ws.cell(row=r, column=c).number_format = PCT
+    if last > hdr and scale:
+        _scale(ws, f"{L(first_val_col)}{hdr + 1}:{L(ncols)}{last}")
+
+
+def _grey_small(ws, hdr, last, ncols, tests_col):
+    """Rows built on fewer than MIN_TESTS tests are shown grey italic."""
+    ws.conditional_formatting.add(f"A{hdr + 1}:{L(ncols)}{last}", FormulaRule(
+        formula=[f"${tests_col}{hdr + 1}<{MIN_TESTS}"], font=Font(italic=True, color="8A9696")))
+
+
+def _trends(ws, sections, attempts, responses, attempt_no, by_id, cohorts):
+    ws["A1"] = "Trends over time"
+    ws.sheet_view.showGridLines = False
+    A, R = S_ATTEMPTS, S_RESPONSES
+    if not attempts:
+        ws["A3"] = "No data yet. Ingest some student exports and the trend charts appear here."
+        ws["A3"].font = f_note
+        return
+
+    used = {r["section_id"] for r in responses}
+    areas = [s for s in sections if s["id"] in used]
+    sub = {a["attempt_id"]: _dtnaive(a["submitted"]) for a in attempts}
+    months = sorted({(d.year, d.month) for d in sub.values()})
+    max_n = max(attempt_no.values())
+    cohort_month = {(a["cohort"], sub[a["attempt_id"]].year, sub[a["attempt_id"]].month) for a in attempts}
+    cohort_test = {(a["cohort"], attempt_no[a["attempt_id"]]) for a in attempts}
+    area_month = set()
+    for r in responses:
+        if r["attempt_id"] in sub:
+            d = sub[r["attempt_id"]]
+            area_month.add((r["section_id"], d.year, d.month))
+    chart_cohorts = cohorts[-CHART_COHORTS:]
+
+    ws["A2"] = ("Every point pools all answers behind it. A cohort is the semester a student started. "
+                "Gaps are real: that cohort took no test then. All times are UTC.")
+    ws["A2"].font = f_note
+
+    # ---- area selector (drives charts 1 and 2)
+    ws["A3"], ws["B3"] = "Area (charts 1 and 2)", "All areas"
+    ws["A3"].font = f_bold
+    ws.merge_cells("B3:E3")
+    for c in range(2, 6):
+        ws.cell(row=3, column=c).fill = fill_input
+    ws["B3"].font = f_input
+    ws["B3"].alignment = Alignment(horizontal="left")
+    ws["G3"] = '=IF($B$3="All areas","*",$B$3)'
+    ws["F3"] = "criteria:"
+    ws["F3"].font = ws["G3"].font = f_note
+    ws.cell(row=2, column=LIST_COL, value="Area list").font = f_note
+    for i, v in enumerate(["All areas"] + [s["title"] for s in areas], start=3):
+        ws.cell(row=i, column=LIST_COL, value=v).font = f_note
+    dv = DataValidation(type="list", formula1=f"=${L(LIST_COL)}$3:${L(LIST_COL)}${3 + len(areas)}", allow_blank=False)
+    ws.add_data_validation(dv)
+    dv.add("B3")
+    AREA = "$G$3"
+
+    # ---- 1. accuracy by month
+    row = 5
+    _trend_head(ws, row, "1. Accuracy by month", "Tests submitted in each month. Grey italic rows have fewer than "
+                f"{MIN_TESTS} tests, so read them loosely.")
+    ch1_at, hdr = f"A{row + 2}", row + 2 + CHART_ROWS
+    head = ["Month", "Tests", "All students"] + cohorts
+    for c, h in enumerate(head, start=1):
+        ws.cell(row=hdr, column=c, value=h)
+    for i, (y, m) in enumerate(months):
+        r = hdr + 1 + i
+        ws.cell(row=r, column=1, value=dt.date(y, m, 1)).number_format = "mmm yyyy"
+        win = f'">="&$A{r}', f'"<"&EDATE($A{r},1)'
+        ws.cell(row=r, column=2, value=f'=COUNTIFS({A}!$G:$G,{win[0]},{A}!$G:$G,{win[1]})')
+        base = f"{R}!$E:$E,{win[0]},{R}!$E:$E,{win[1]},{R}!$G:$G,{AREA}"
+        ws.cell(row=r, column=3, value=_ratio(f"COUNTIFS({base},{R}!$M:$M,1)", f"COUNTIFS({base})"))
+        for j, co in enumerate(cohorts):
+            if (co, y, m) in cohort_month:
+                b2 = f"{base},{R}!$C:$C,{L(4 + j)}${hdr}"
+                ws.cell(row=r, column=4 + j, value=_ratio(f"COUNTIFS({b2},{R}!$M:$M,1)", f"COUNTIFS({b2})"))
+    last = hdr + len(months)
+    _trend_table_style(ws, hdr, last, len(head), 3)
+    for r in range(hdr + 1, last + 1):
+        ws.cell(row=r, column=1).alignment = Alignment(horizontal="left")
+    _grey_small(ws, hdr, last, len(head), "B")
+    ch = _trend_chart(ws, "1. Accuracy by month", "Accuracy", "Month tests were submitted", ch1_at)
+    ch.x_axis.number_format = "mmm yyyy"
+    ch.series.append(_col_series(ws, 3, hdr, last, CRIMSON, width_pt=3, size=7))
+    for k, co in enumerate(chart_cohorts):
+        ch.series.append(_col_series(ws, 4 + cohorts.index(co), hdr, last, SERIES_COLORS[k % len(SERIES_COLORS)],
+                                     width_pt=1.5, size=5))
+    _cats(ch, Reference(ws, min_col=1, min_row=hdr + 1, max_row=last))
+
+    # ---- 2. accuracy by test number, one line per cohort
+    row = last + 3
+    _trend_head(ws, row, "2. Accuracy by test number", "Test 1 is each student's first test. Lines that climb are cohorts "
+                "improving as they train; compare their starting points too.")
+    ch2_at, hdr = f"A{row + 2}", row + 2 + CHART_ROWS
+    head = ["Test #", "Tests", "All students"] + cohorts
+    for c, h in enumerate(head, start=1):
+        ws.cell(row=hdr, column=c, value=h)
+    for n in range(1, max_n + 1):
+        r = hdr + n
+        ws.cell(row=r, column=1, value=n)
+        ws.cell(row=r, column=2, value=f"=COUNTIFS({A}!$E:$E,$A{r})")
+        base = f"{R}!$D:$D,$A{r},{R}!$G:$G,{AREA}"
+        ws.cell(row=r, column=3, value=_ratio(f"COUNTIFS({base},{R}!$M:$M,1)", f"COUNTIFS({base})"))
+        for j, co in enumerate(cohorts):
+            if (co, n) in cohort_test:
+                b2 = f"{base},{R}!$C:$C,{L(4 + j)}${hdr}"
+                ws.cell(row=r, column=4 + j, value=_ratio(f"COUNTIFS({b2},{R}!$M:$M,1)", f"COUNTIFS({b2})"))
+    last = hdr + max_n
+    _trend_table_style(ws, hdr, last, len(head), 3)
+    for r in range(hdr + 1, last + 1):
+        ws.cell(row=r, column=1).alignment = Alignment(horizontal="left")
+    _grey_small(ws, hdr, last, len(head), "B")
+    ch = _trend_chart(ws, "2. Accuracy by test number", "Accuracy", "Test #", ch2_at)
+    ch.series.append(_col_series(ws, 3, hdr, last, CRIMSON, width_pt=3, size=7))
+    for k, co in enumerate(chart_cohorts):
+        ch.series.append(_col_series(ws, 4 + cohorts.index(co), hdr, last, SERIES_COLORS[k % len(SERIES_COLORS)],
+                                     width_pt=1.5, size=5))
+    _cats(ch, Reference(ws, min_col=1, min_row=hdr + 1, max_row=last))
+
+    # ---- 3. every area over time (all students)
+    row = last + 3
+    _trend_head(ws, row, "3. Each area by month (all students)", "Which areas are rising, and which stay weak. "
+                "Dashed lines are the areas past the ninth.")
+    ch3_at, hdr = f"A{row + 2}", row + 2 + CHART_ROWS
+    head = ["Month", "Tests"] + [s["title"] for s in areas]
+    for c, h in enumerate(head, start=1):
+        ws.cell(row=hdr, column=c, value=h)
+    for i, (y, m) in enumerate(months):
+        r = hdr + 1 + i
+        ws.cell(row=r, column=1, value=dt.date(y, m, 1)).number_format = "mmm yyyy"
+        win = f'">="&$A{r}', f'"<"&EDATE($A{r},1)'
+        ws.cell(row=r, column=2, value=f'=COUNTIFS({A}!$G:$G,{win[0]},{A}!$G:$G,{win[1]})')
+        for j, s_ in enumerate(areas):
+            if (s_["id"], y, m) in area_month:
+                b = f"{R}!$E:$E,{win[0]},{R}!$E:$E,{win[1]},{R}!$G:$G,{L(3 + j)}${hdr}"
+                ws.cell(row=r, column=3 + j, value=_ratio(f"COUNTIFS({b},{R}!$M:$M,1)", f"COUNTIFS({b})"))
+    last = hdr + len(months)
+    _trend_table_style(ws, hdr, last, len(head), 3, head_height=76)
+    for r in range(hdr + 1, last + 1):
+        ws.cell(row=r, column=1).alignment = Alignment(horizontal="left")
+    _grey_small(ws, hdr, last, len(head), "B")
+    ch = _trend_chart(ws, "3. Accuracy by area and month", "Accuracy", "Month tests were submitted", ch3_at, ymin=0)
+    ch.x_axis.number_format = "mmm yyyy"
+    for j in range(len(areas)):
+        ch.series.append(_col_series(ws, 3 + j, hdr, last, SERIES_COLORS[j % len(SERIES_COLORS)], width_pt=1.75,
+                                     size=5, dash="dash" if j >= len(SERIES_COLORS) else None))
+    _cats(ch, Reference(ws, min_col=1, min_row=hdr + 1, max_row=last))
+
+    # ---- 4. how students answered, by test number
+    row = last + 3
+    _trend_head(ws, row, "4. How students answered, by test number",
+                "Training working shows as 'Knew it' rising while 'Looked it up' and 'Guessed' fall. Self-reported.")
+    ch4_at, hdr = f"A{row + 2}", row + 2 + CHART_ROWS
+    head = ["Test #", "Answers", "Knew it", "Looked it up", "Guessed"]
+    for c, h in enumerate(head, start=1):
+        ws.cell(row=hdr, column=c, value=h)
+    for n in range(1, max_n + 1):
+        r = hdr + n
+        ws.cell(row=r, column=1, value=n)
+        ws.cell(row=r, column=2, value=f"=COUNTIFS({R}!$D:$D,$A{r})")
+        for c, name in ((3, "Knew it"), (4, "Looked it up"), (5, "Guessed")):
+            ws.cell(row=r, column=c, value=_ratio(f'COUNTIFS({R}!$D:$D,$A{r},{R}!$N:$N,"{name}")', f"$B{r}"))
+    last = hdr + max_n
+    _trend_table_style(ws, hdr, last, len(head), 3, scale=False)
+    for r in range(hdr + 1, last + 1):
+        ws.cell(row=r, column=1).alignment = Alignment(horizontal="left")
+    ch = _trend_chart(ws, "4. How students answered", "Share of answers", "Test #", ch4_at, ymin=0, width=20)
+    for c, color in ((3, "17704F"), (4, "0B5CAD"), (5, "A64B00")):
+        ch.series.append(_col_series(ws, c, hdr, last, color, width_pt=2.25, size=6))
+    _cats(ch, Reference(ws, min_col=1, min_row=hdr + 1, max_row=last))
+
+    # ---- 5. every student
+    row = last + 3
+    _trend_head(ws, row, "5. Every student, test by test",
+                "Each grey line is one student; the red line is the average of all students. "
+                "A lone dot is a student with one test so far.")
+    ch5_at, hdr = f"A{row + 2}", row + 2 + CHART_ROWS
+    latest: dict[str, dict] = {}
+    for a in attempts:
+        latest[a["email"]] = a
+    students = sorted(latest.values(), key=lambda a: (str(a["name"]).lower(), a["email"]))
+    names = [str(a["name"]) for a in students]
+    head = ["Student", "Email", "Cohort"] + [f"Test {n}" for n in range(1, max_n + 1)]
+    for c, h in enumerate(head, start=1):
+        ws.cell(row=hdr, column=c, value=h)
+    ntests = {e: 0 for e in latest}
+    for a in attempts:
+        ntests[a["email"]] += 1
+    r0 = hdr + 1
+    ws.cell(row=r0, column=1, value="All students (average)")
+    for n in range(1, max_n + 1):
+        ws.cell(row=r0, column=3 + n, value=_ratio(f"COUNTIFS({R}!$D:$D,{n},{R}!$M:$M,1)", f"COUNTIFS({R}!$D:$D,{n})"))
+    for i, a in enumerate(students):
+        r = r0 + 1 + i
+        label = a["name"] if names.count(str(a["name"])) == 1 else f"{a['name']} ({a['email']})"
+        ws.cell(row=r, column=1, value=label)
+        ws.cell(row=r, column=2, value=a["email"])
+        ws.cell(row=r, column=3, value=a["cohort"])
+        for n in range(1, ntests[a["email"]] + 1):
+            ws.cell(row=r, column=3 + n, value=f"=SUMIFS({A}!$K:$K,{A}!$C:$C,$B{r},{A}!$E:$E,{n})")
+    last = r0 + len(students)
+    _trend_table_style(ws, hdr, last, len(head), 4)
+    for r in range(hdr + 1, last + 1):
+        ws.cell(row=r, column=2).alignment = Alignment(horizontal="left")
+        ws.cell(row=r, column=3).alignment = Alignment(horizontal="left")
+    for c in range(1, len(head) + 1):
+        ws.cell(row=r0, column=c).font = f_bold
+        ws.cell(row=r0, column=c).fill = fill_total
+    ch = _trend_chart(ws, "5. Every student, test by test (grey) and the average (red)", "Accuracy", "Test #", ch5_at,
+                      ymin=0, legend=False)
+    for i in range(len(students)):
+        r = r0 + 1 + i
+        s_ = Series(Reference(ws, min_col=4, max_col=3 + max_n, min_row=r, max_row=r), title=str(students[i]["name"]))
+        _style_series(s_, "AEB8B8", width_pt=1, size=4)
+        ch.series.append(s_)
+    avg = Series(Reference(ws, min_col=4, max_col=3 + max_n, min_row=r0, max_row=r0), title="All students (average)")
+    _style_series(avg, CRIMSON, width_pt=3.5, size=8)
+    ch.series.append(avg)
+    _cats(ch, Reference(ws, min_col=4, max_col=3 + max_n, min_row=hdr, max_row=hdr))
+
+    for c, w in enumerate([27, 28, 14] + [13] * 15, start=1):
+        ws.column_dimensions[L(c)].width = w
+    ws.column_dimensions[L(LIST_COL)].width = 24

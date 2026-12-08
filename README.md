@@ -43,7 +43,7 @@ and load the file he sends with **Restore from file**.
 | Change the destination email, score levels, or how long history stays in the browser (`history_months`, default 24) | `site/config.json` |
 | See whether the bank is big enough for 6 tests | `python tools/pool_report.py` |
 | Load new student results into Excel | `python analytics/ingest.py <folder of emails/files>`. See [docs/ANALYTICS.md](docs/ANALYTICS.md). |
-| Try the workbook with fake data first | `python analytics/make_sample_data.py analytics/sample` then ingest that folder |
+| Try the workbook with fake data first | `python analytics/make_sample_data.py analytics/sample --history` then ingest that folder |
 | Understand the design choices and limits | [docs/DESIGN.md](docs/DESIGN.md) |
 | See known issues in the first set of questions | [docs/BANK_REVIEW.md](docs/BANK_REVIEW.md) |
 

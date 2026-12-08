@@ -1,3 +1,4 @@
+import datetime as dt
 import json
 import shutil
 import subprocess
@@ -14,7 +15,7 @@ sys.path.insert(0, str(ROOT / "analytics"))
 import export_history as eh  # noqa: E402
 import ingest  # noqa: E402
 import ucrew_bank as ub  # noqa: E402
-from workbook import S_COHORT  # noqa: E402
+from workbook import S_COHORT, S_TRENDS, Store, build_workbook  # noqa: E402
 
 NODE = shutil.which("node")
 MAKE = ROOT / "analytics" / "make_sample_data.py"
@@ -192,6 +193,85 @@ class Identity(unittest.TestCase):
     def test_unrelated_students_are_not_flagged(self):
         self.assertEqual(self.warn(_att("1", "Ann Lee", "ann.lee@utah.edu", "Fall 2026"),
                                    _att("2", "Raj Patel", "raj.patel@utah.edu", "Fall 2026")), [])
+
+
+class Trends(unittest.TestCase):
+    """The Trends sheet and the UCREW branding on the workbook."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls._t = tempfile.TemporaryDirectory()
+        cls.tmp = Path(cls._t.name)
+        cls.wb_path = cls.tmp / "results.xlsx"
+        subprocess.run([sys.executable, str(MAKE), str(cls.tmp / "in"), "--students", "12", "--history"],
+                       check=True, capture_output=True)
+        assert ingest.main([str(cls.tmp / "in"), "--workbook", str(cls.wb_path)]) == 0
+        cls.wb = load_workbook(cls.wb_path)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._t.cleanup()
+
+    def test_sheet_is_after_progress_with_five_line_charts(self):
+        names = self.wb.sheetnames
+        self.assertEqual(names[names.index("Progress") + 1], S_TRENDS)
+        ws = self.wb[S_TRENDS]
+        self.assertEqual(len(ws._charts), 5)
+        self.assertTrue(all(type(c).__name__ == "LineChart" for c in ws._charts))
+        first = ws._charts[0]
+        self.assertEqual(len(first.series), 1 + 4, "All students plus the four cohorts")
+
+    def test_months_span_the_history_and_gaps_stay_empty(self):
+        ws = self.wb[S_TRENDS]
+        hdr = next(r for r in range(1, ws.max_row) if ws.cell(row=r, column=1).value == "Month")
+        head = [c.value for c in ws[hdr]][:7]
+        self.assertEqual(head[:3], ["Month", "Tests", "All students"])
+        rows = []
+        for r in range(hdr + 1, ws.max_row):
+            if not isinstance(ws.cell(row=r, column=1).value, dt.datetime):
+                break
+            rows.append(r)
+        self.assertGreaterEqual(len(rows), 5, "a few semesters of history")
+        col = {name: i + 1 for i, name in enumerate(head)}
+        self.assertTrue(str(ws.cell(row=rows[0], column=3).value).startswith("=IFERROR("))
+        self.assertIsNone(ws.cell(row=rows[0], column=col["Fall 2026"]).value, "no test yet for a cohort that had not started")
+        self.assertIsNotNone(ws.cell(row=rows[-1], column=col["Fall 2026"]).value)
+
+    def test_every_analysis_sheet_has_the_logo_and_title_bar(self):
+        for name in ("README", "Section Summary", "By Cohort", "Progress", S_TRENDS, "Student Progress", "Item Analysis"):
+            ws = self.wb[name]
+            self.assertEqual(len(ws._images), 1, name)
+            self.assertEqual(ws["A1"].border.bottom.style, "thick", name)
+        self.assertEqual(self.wb["Section Summary"]["B1"].value, "Section summary")
+        self.assertIsNone(self.wb["Section Summary"]["A1"].value)
+        self.assertEqual(self.wb[S_TRENDS]["B1"].value, "Trends over time")
+
+    def test_raw_data_sheets_are_left_plain(self):
+        for name in ("Attempts", "Responses"):
+            ws = self.wb[name]
+            self.assertEqual(len(ws._images), 0)
+            self.assertEqual(ws["A1"].value, "Attempt ID")
+
+    def test_rebuild_keeps_everything(self):
+        self.assertEqual(ingest.main(["--rebuild", "--workbook", str(self.wb_path)]), 0)
+        again = load_workbook(self.wb_path)
+        self.assertEqual(len(again[S_TRENDS]._charts), 5)
+        self.assertEqual(len(again["Section Summary"]._images), 1)
+
+    def test_empty_workbook_still_builds(self):
+        path = self.tmp / "empty.xlsx"
+        build_workbook(path, Store(), ub.load_meta(), ub.load_compiled())
+        ws = load_workbook(path)[S_TRENDS]
+        self.assertIn("No data yet", ws["A3"].value)
+        self.assertEqual(len(ws._charts), 0)
+
+    def test_one_test_one_student(self):
+        one = self.tmp / "one"
+        subprocess.run([sys.executable, str(MAKE), str(one / "in"), "--students", "1"], check=True, capture_output=True)
+        path = one / "r.xlsx"
+        self.assertEqual(ingest.main([str(next((one / "in").glob("*_t1.json"))), "--workbook", str(path)]), 0)
+        ws = load_workbook(path)[S_TRENDS]
+        self.assertEqual(len(ws._charts), 5)
 
 
 class Rebuild(unittest.TestCase):
