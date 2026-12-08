@@ -196,6 +196,9 @@ def _dtnaive(v):
 
 
 # ---------------------------------------------------------------- brand
+_logo_warned = False
+
+
 def _add_logo(ws) -> bool:
     """Put the U-CREW logo in A1. Returns False (and writes nothing) if the logo or Pillow is missing."""
     if not LOGO.exists():
@@ -205,7 +208,11 @@ def _add_logo(ws) -> bool:
         from openpyxl.drawing.spreadsheet_drawing import AnchorMarker, OneCellAnchor
         from openpyxl.drawing.xdr import XDRPositiveSize2D
         img = Image(str(LOGO))
-    except Exception:  # noqa: BLE001 - no Pillow: the sheet just gets a text title
+    except ImportError:  # no Pillow: the sheet just gets a text title
+        global _logo_warned
+        if not _logo_warned:
+            print("Note: the logo needs Pillow. Run: pip install -r requirements.txt")
+            _logo_warned = True
         return False
     w = round(LOGO_H * img.width / img.height)
     img.width, img.height = w, LOGO_H
