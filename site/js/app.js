@@ -1,5 +1,6 @@
 import { h, mount } from "./ui/dom.js";
 import { createStorage } from "./core/storage.js";
+import { createAccounts } from "./core/accounts.js";
 import { renderLogin } from "./views/login.js";
 import { cutoffDate } from "./core/retention.js";
 import { loadSession, saveSession, clearSession } from "./core/auth.js";
@@ -19,7 +20,7 @@ const ctx = {
   bank: null,
   config: null,
   content: null,
-  roster: null,
+  accounts: null, // created at boot, once the config is loaded
   navigate: (hash) => { location.hash = hash; },
   onLeave: (fn) => cleanups.push(fn),
   onSignedIn(profile, keep) {
@@ -38,7 +39,7 @@ function goHome() {
 function useStudent(profile) {
   ctx.storage = createStorage(undefined, profile.sid);
   ctx.profile = profile; // fallback if browser storage is wiped while this tab stays signed in
-  ctx.storage.saveProfile(profile); // the roster is the source of truth for name, email and cohort
+  ctx.storage.saveProfile(profile); // the account is the source of truth for name, email and cohort
   if (ctx.config) ctx.storage.prune(cutoffDate(ctx.config)); // history older than the retention window is dropped from this browser
 }
 
@@ -92,9 +93,8 @@ function route() {
 
 async function boot() {
   try {
-    [ctx.bank, ctx.config, ctx.content, ctx.roster] = await Promise.all([
+    [ctx.bank, ctx.config, ctx.content] = await Promise.all([
       loadJson("data/bank.json"), loadJson("config.json"), loadJson("content/updates.json"),
-      loadJson("roster.json").catch(() => ({ entries: [] })),
     ]);
   } catch (err) {
     drawBar();
@@ -105,6 +105,7 @@ async function boot() {
       h("p", { class: "fine" }, String(err.message || err))));
     return;
   }
+  ctx.accounts = createAccounts(undefined, { domain: ctx.config.email_domain || "utah.edu" });
   const session = loadSession();
   if (session) useStudent(session);
   window.addEventListener("hashchange", route);

@@ -86,8 +86,15 @@ python analytics/ingest.py analytics/sample --workbook analytics/sample.xlsx
 
 ## Cohorts
 
-Each student's cohort comes from the roster (`roster/roster.csv`), so it is the same on every test. The **By Cohort** sheet and the
-cohort filter use it. Demo-account results are skipped unless you pass `--include-demo`.
+Each student picks their cohort (the semester they started) when they create an account, so it is the same on every test unless they
+sign up again with a different one. The **By Cohort** sheet and the cohort filter use it. Results from students who chose
+"Just trying it out" (cohort `Demo`) are skipped unless you pass `--include-demo`.
+
+## Checking who is who
+
+Students type their own name, email and cohort, so each `ingest.py` run ends with a list of likely mistakes: one email with two names
+or cohorts, one name on two emails, or near-identical emails and names. Fix the cells on the `Attempts` sheet, then run
+`python analytics/ingest.py --rebuild` to refresh the generated sheets. See [ACCOUNTS.md](ACCOUNTS.md).
 
 ## Privacy
 

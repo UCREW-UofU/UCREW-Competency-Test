@@ -1,4 +1,3 @@
-import csv
 import json
 import shutil
 import subprocess
@@ -12,64 +11,13 @@ from openpyxl import load_workbook
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "analytics"))
-import build_roster as br  # noqa: E402
 import export_history as eh  # noqa: E402
 import ingest  # noqa: E402
 import ucrew_bank as ub  # noqa: E402
+from workbook import S_COHORT  # noqa: E402
 
 NODE = shutil.which("node")
 MAKE = ROOT / "analytics" / "make_sample_data.py"
-
-
-class Roster(unittest.TestCase):
-    def rows(self, *extra):
-        base = [{"name": "Ann Lee", "email": "ann@utah.edu", "cohort": "Fall 2026", "username": "", "password": ""}]
-        return base + [dict(zip(["name", "email", "cohort", "username", "password"], e)) for e in extra]
-
-    def test_fills_username_and_password(self):
-        rows, fresh, problems = br.prepare(self.rows(), "utah.edu")
-        self.assertEqual(problems, [])
-        self.assertEqual(rows[0]["username"], "ann")
-        self.assertRegex(rows[0]["password"], r"^[a-z]+-[a-z]+-[a-z]+-[a-z]+-\d\d$")
-        self.assertEqual(len(fresh), 1)
-
-    def test_existing_password_is_kept(self):
-        rows, fresh, _ = br.prepare(self.rows(("Bo Kim", "bo@utah.edu", "Spring 2027", "bo", "keep-this-1")), "utah.edu")
-        self.assertEqual(rows[1]["password"], "keep-this-1")
-        self.assertEqual(len(fresh), 1, "only Ann needed a new password")
-
-    def test_demo_cohort_may_use_a_short_password(self):
-        _, _, problems = br.prepare(self.rows(("Creed", "creed@utah.edu", "Demo", "creed", "creed")), "utah.edu")
-        self.assertEqual(problems, [])
-
-    def test_problems_are_reported(self):
-        _, _, problems = br.prepare(self.rows(
-            ("B", "bo@gmail.com", "Fall 26", "ann", "x"),
-            ("Cy Dee", "ann@utah.edu", "Demo", "cy", "longenough")), "utah.edu")
-        text = " | ".join(problems)
-        for needle in ("name is required", "@utah.edu", "cohort 'Fall 26'", "shorter than 6", "username 'ann' is also used", "email is also used"):
-            self.assertIn(needle, text)
-
-    def test_roster_file_hides_everything_but_opaque_blobs(self):
-        rows, _, _ = br.prepare(self.rows(), "utah.edu")
-        text = json.dumps(br.build_roster(rows, iterations=1000))
-        for secret in ("Ann", "ann", rows[0]["password"], "utah.edu", "Fall"):
-            self.assertNotIn(secret, text)
-
-    def test_cli_round_trip_and_init(self):
-        with tempfile.TemporaryDirectory() as d:
-            path, out = Path(d) / "roster" / "roster.csv", Path(d) / "roster.json"
-            self.assertEqual(br.main(["--init", str(path)]), 0)
-            self.assertEqual(br.main([str(path), "--out", str(out)]), 0)
-            def first_row():
-                with path.open() as fh:
-                    return next(csv.DictReader(fh))
-            row = first_row()
-            self.assertEqual(row["cohort"], "Demo")
-            first = json.loads(out.read_text())["entries"][0]["c"]
-            self.assertEqual(br.main([str(path), "--out", str(out)]), 0)
-            self.assertEqual(first_row()["password"], row["password"], "re-running keeps passwords")
-            self.assertNotEqual(json.loads(out.read_text())["entries"][0]["c"], first, "fresh salts each build")
 
 
 class History(unittest.TestCase):
@@ -149,6 +97,70 @@ class History(unittest.TestCase):
         self.assertEqual(load_workbook(self.wb)["Attempts"].max_row, before)
         ingest.main([str(d), "--workbook", str(self.wb), "--include-demo"])
         self.assertEqual(load_workbook(self.wb)["Attempts"].max_row, before + 1)
+
+
+def _att(aid, name, email, cohort):
+    return {"attempt_id": aid, "name": name, "email": email, "cohort": cohort}
+
+
+class Identity(unittest.TestCase):
+    """Students type their own details, so ingest flags anything that looks like a typo or a duplicate."""
+
+    def warn(self, *attempts):
+        return ingest.identity_warnings(ingest.Store(attempts=list(attempts)))
+
+    def test_clean_roster_has_no_warnings(self):
+        self.assertEqual(self.warn(_att("1", "Ann Lee", "ann@utah.edu", "Fall 2026"),
+                                   _att("2", "Ann Lee", "ann@utah.edu", "Fall 2026"),
+                                   _att("3", "Ben Ode", "ben@utah.edu", "Spring 2027")), [])
+
+    def test_changed_name_or_cohort_for_one_email(self):
+        text = " | ".join(self.warn(_att("1", "Ann Lee", "ann@utah.edu", "Fall 2026"),
+                                    _att("2", "Anne Lee", "ann@utah.edu", "Spring 2027")))
+        self.assertIn("different names: Ann Lee, Anne Lee", text)
+        self.assertIn("different cohorts: Fall 2026, Spring 2027", text)
+
+    def test_same_name_on_two_emails(self):
+        text = " | ".join(self.warn(_att("1", "Ann Lee", "ann@utah.edu", "Fall 2026"),
+                                    _att("2", "ann  LEE", "u0123456@utah.edu", "Fall 2026")))
+        self.assertIn("one student on several emails", text)
+        self.assertEqual(text.count("look alike"), 0, "a pair is reported once")
+
+    def test_similar_emails_look_like_a_typo(self):
+        text = " | ".join(self.warn(_att("1", "Jo Smith", "jsmith@utah.edu", "Fall 2026"),
+                                    _att("2", "Joe Smyth", "jsmth@utah.edu", "Fall 2026")))
+        self.assertIn("possible typo? jsmith@utah.edu and jsmth@utah.edu", text)
+
+    def test_similar_emails_alone_are_not_flagged(self):
+        self.assertEqual(self.warn(_att("1", "Ann Lee", "u1234567@utah.edu", "Fall 2026"),
+                                   _att("2", "Raj Patel", "u1234568@utah.edu", "Fall 2026")), [])
+
+    def test_unrelated_students_are_not_flagged(self):
+        self.assertEqual(self.warn(_att("1", "Ann Lee", "ann.lee@utah.edu", "Fall 2026"),
+                                   _att("2", "Raj Patel", "raj.patel@utah.edu", "Fall 2026")), [])
+
+
+class Rebuild(unittest.TestCase):
+    def test_hand_fix_then_rebuild_updates_generated_sheets(self):
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            wb = tmp / "results.xlsx"
+            ub.build(out_dir=tmp / "site-data")
+            subprocess.run([sys.executable, str(MAKE), str(tmp / "in"), "--students", "2"], check=True, capture_output=True)
+            self.assertEqual(ingest.main([str(tmp / "in"), "--workbook", str(wb)]), 0)
+            book = load_workbook(wb)
+            ws = book["Attempts"]
+            head = [c.value for c in ws[1]]
+            col = head.index("Cohort") + 1
+            for row in range(2, ws.max_row + 1):
+                ws.cell(row=row, column=col, value="Fall 2031")
+            book.save(wb)
+            self.assertEqual(ingest.main(["--rebuild", "--workbook", str(wb)]), 0)
+            sheet = load_workbook(wb)[S_COHORT]
+            seen = {c.value for row in sheet.iter_rows() for c in row}
+            self.assertIn("Fall 2031", seen)
+            self.assertNotIn("Spring 2027", seen)
+            self.assertEqual(ingest.main(["--rebuild", "--workbook", str(tmp / "missing.xlsx")]), 1)
 
 
 if __name__ == "__main__":

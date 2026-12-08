@@ -194,3 +194,8 @@ a { color: var(--crimson-deep); }
   .brand-name { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Reset confirmation on the sign-in screen */
+.confirm-box { margin-top: 18px; }
+.confirm-box .fine { margin-top: 10px; }
+.confirm-box .actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 16px; }

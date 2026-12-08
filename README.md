@@ -21,7 +21,7 @@ Everything runs on GitHub: the site is static (GitHub Pages) and there is no ser
 
 ## For students
 
-1. Open the site and sign in with the username and password U-CREW gave you.
+1. Open the site and create an account (name, @utah.edu email, the semester you started, and a password). The first time on any computer, that is all the setup.
 2. **Take test.** Answer each question, mark how you answered (knew it, looked it up, guessed) and read the feedback.
 3. At the end, **download the results file, open the email, attach the file, and send it.**
    Your results only reach U-CREW when you email them.
@@ -37,7 +37,8 @@ and load the file he sends with **Restore from file**.
 | Add, edit or retire questions | Edit `bank/questions/*.yaml` in a pull request. See [docs/AUTHORING.md](docs/AUTHORING.md). CI checks the format. |
 | Change how many questions each area draws | `draw` in `bank/sections.yaml` |
 | Change the welcome text or updates on the home page | `site/content/updates.json` |
-| Add or remove students, reset a password | Edit `roster/roster.csv` (private, git-ignored), run `python tools/build_roster.py`, commit `site/roster.json`. See [docs/ROSTER.md](docs/ROSTER.md). |
+| Add students, or help one who forgot a password | Nothing to maintain: students create their own accounts. See [docs/ACCOUNTS.md](docs/ACCOUNTS.md). |
+| Fix a student's mistyped name, email or cohort | Edit the `Attempts` sheet, then `python analytics/ingest.py --rebuild`. See [docs/ACCOUNTS.md](docs/ACCOUNTS.md). |
 | Send a student their history back | `python analytics/export_history.py "<name or email>"`. See [docs/ANALYTICS.md](docs/ANALYTICS.md). |
 | Change the destination email, score levels, or how long history stays in the browser (`history_months`, default 24) | `site/config.json` |
 | See whether the bank is big enough for 6 tests | `python tools/pool_report.py` |
@@ -70,7 +71,7 @@ python tests/e2e/smoke.py                  # optional: full browser test (needs 
 |---|---|
 | `bank/` | The question bank: `sections.yaml`, `questions/<area>.yaml`, `images/` |
 | `site/` | The student website (plain HTML, CSS and JavaScript, no build step) |
-| `tools/` | Bank validator and compiler, pool-size report, roster builder |
+| `tools/` | Bank validator and compiler, pool-size report |
 | `analytics/` | Ingest script, Excel workbook builder, per-student history export |
 | `tests/` | JavaScript, Python and browser tests |
 | `.github/workflows/` | Validate every pull request; deploy `main` to GitHub Pages |
@@ -78,5 +79,5 @@ python tests/e2e/smoke.py                  # optional: full browser test (needs 
 ## Privacy
 
 This repository is public, so **never commit student data**: exports, emails, the results workbook,
-history files and `roster/roster.csv` (which holds everyone's password) are git-ignored. Keep them in a
+and history files are git-ignored. Keep them in a
 UofU-approved location. The question bank (including answer keys) is public by design.

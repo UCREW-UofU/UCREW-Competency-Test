@@ -3,6 +3,7 @@
 
 Usage:
     python analytics/ingest.py PATH [PATH ...] [--workbook FILE]
+    python analytics/ingest.py --rebuild [--workbook FILE]     # after fixing a name, email or cohort by hand
 
 PATH can be a file or a folder (searched recursively). Accepted inputs:
     * the .json file a student downloads at the end of the test
@@ -10,7 +11,9 @@ PATH can be a file or a folder (searched recursively). Accepted inputs:
     * a saved .eml email: attachments and the body are both searched
 
 Re-running is safe: attempts already in the workbook (same attempt_id) are skipped.
-Tests from the "Demo" cohort (the practice account) are skipped unless you pass --include-demo.
+Tests from the "Demo" cohort (students who chose "Just trying it out") are skipped unless you pass --include-demo.
+Students type their own name, email and cohort, so each run ends with a list of anything that looks like a typo or a
+duplicate student. Fix it on the 'Attempts' sheet (Name, Email, Cohort), then run with --rebuild.
 Raw data lives on the 'Attempts' and 'Responses' sheets. Every other generated
 sheet is rebuilt from them on each run, so don't hand-edit generated sheets;
 add your own sheets freely (they are left untouched).
@@ -20,6 +23,7 @@ from __future__ import annotations
 import argparse
 import base64
 import datetime as dt
+import difflib
 import email
 import gzip
 import json
@@ -186,12 +190,53 @@ def to_attempt(obj: dict, bank: dict, source: str, now: dt.datetime) -> tuple[di
     return attempt, rows, regraded
 
 
+def _name_key(name) -> str:
+    return re.sub(r"[^a-z0-9]", "", str(name).lower())
+
+
+def identity_warnings(store: Store) -> list[str]:
+    """Things to check because students type their own details: a changed name or cohort,
+    one name on two emails, or two emails and names that both look nearly the same."""
+    out: list[str] = []
+    by_email: dict[str, list[dict]] = {}
+    for a in store.attempts:
+        by_email.setdefault(str(a["email"]).strip().lower(), []).append(a)
+    for em, atts in sorted(by_email.items()):
+        for field, label in (("name", "names"), ("cohort", "cohorts")):
+            vals = sorted({str(a[field]).strip() for a in atts})
+            if len(vals) > 1:
+                out.append(f"{em} appears with different {label}: {', '.join(vals)}")
+    reported: set[frozenset] = set()
+    by_name: dict[str, list[str]] = {}
+    for em, atts in by_email.items():
+        by_name.setdefault(_name_key(atts[-1]["name"]), []).append(em)
+    for key, ems in sorted(by_name.items()):
+        if key and len(ems) > 1:
+            ems = sorted(ems)
+            shown = by_email[ems[0]][-1]["name"]
+            out.append(f"one student on several emails? '{shown}' uses {', '.join(ems)}")
+            reported.update(frozenset(p) for p in ((a, b) for i, a in enumerate(ems) for b in ems[i + 1:]))
+    emails = sorted(by_email)
+    for i, a in enumerate(emails):
+        for b in emails[i + 1:]:
+            if frozenset((a, b)) in reported:
+                continue
+            same_email = difflib.SequenceMatcher(None, a, b).ratio() >= 0.9
+            same_name = difflib.SequenceMatcher(None, _name_key(by_email[a][-1]["name"]), _name_key(by_email[b][-1]["name"])).ratio() >= 0.7
+            if same_email and same_name:  # both must look alike, so sequential student ids alone don't trigger it
+                out.append(f"possible typo? {a} and {b} look alike, and so do the names")
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("paths", nargs="+", help="export files or folders")
+    ap.add_argument("paths", nargs="*", help="export files or folders")
     ap.add_argument("--workbook", default=str(DEFAULT_WORKBOOK), help="workbook to create/update")
+    ap.add_argument("--rebuild", action="store_true", help="rebuild the generated sheets from the Attempts and Responses sheets (use after hand edits)")
     ap.add_argument("--include-demo", action="store_true", help="also load tests from the Demo cohort (skipped by default)")
     args = ap.parse_args(argv)
+    if not args.paths and not args.rebuild:
+        ap.error("give at least one file or folder, or use --rebuild")
 
     try:
         meta = load_meta()
@@ -236,13 +281,22 @@ def main(argv: list[str] | None = None) -> int:
             regraded_total += regraded
             print(f"  added   {label}: {attempt['name']} ({attempt['cohort']}), {len(rows)} answers")
 
-    if added or not wb_path.exists():
+    if args.rebuild and not wb_path.exists():
+        print(f"No workbook at {wb_path} to rebuild.")
+        return 1
+    if added or args.rebuild or not wb_path.exists():
         build_workbook(wb_path, store, meta, bank)
         print(f"Workbook saved: {wb_path}")
     demo_note = f", {skipped_demo} demo skipped" if skipped_demo else ""
     print(f"{added} new, {dup} duplicate, {bad} unreadable{demo_note}. Total attempts: {len(store.attempts)}.")
     if regraded_total:
         print(f"Note: {regraded_total} answer(s) were re-graded from the bank because the student's file disagreed.")
+    warnings = identity_warnings(store)
+    if warnings:
+        print("\nCheck these students (they type their own details):")
+        for w in warnings:
+            print(f"  - {w}")
+        print("Fix Name, Email or Cohort on the 'Attempts' sheet, then run: python analytics/ingest.py --rebuild")
     return 0 if not bad else 2
 
 

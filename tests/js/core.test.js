@@ -6,12 +6,8 @@ import { assembleTest, seenCounts } from "../../site/js/core/assemble.js";
 import { scoreBySection, overall, level, sectionHistory, aggregate } from "../../site/js/core/stats.js";
 import { buildExport, encodeCode, decodeCode, buildMailto, wrapCode, exportFilename, CODE_BEGIN } from "../../site/js/core/export.js";
 import { createStorage } from "../../site/js/core/storage.js";
-import { signIn } from "../../site/js/core/auth.js";
+import { createAccounts, cohortOptions, emailProblem, sidFor, AccountError } from "../../site/js/core/accounts.js";
 import { historyMonths, cutoffDate, retentionLabel, restoreRequestMailto } from "../../site/js/core/retention.js";
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 
 const opts = (...ids) => ids.map((id) => ({ id, text: `opt ${id}` }));
 const q = (id, s, extra = {}) => ({ id, h: "h" + id, s, stem: id, options: opts("A", "B", "C", "D"), answer: "B", status: "active", ...extra });
@@ -205,29 +201,93 @@ test("storage: a history file only restores for the student it belongs to", () =
   assert.equal(mine.restore(file), 1, "email match is case-insensitive");
 });
 
-// Roster built by the real Python tool, opened by the real browser module.
-test("sign-in: Python-built roster opens only with the right username and password", { timeout: 60000 }, async () => {
-  const dir = mkdtempSync(join(tmpdir(), "roster-"));
-  const csv = join(dir, "r.csv");
-  writeFileSync(csv, "name,email,cohort,username,password\nAnn Lee,Ann.Lee@utah.edu,Fall 2026,ann,correct-horse-12\nBen Ode,ben@utah.edu,Spring 2027,,\n");
-  const out = join(dir, "roster.json");
-  execFileSync("python3", ["tools/build_roster.py", csv, "--out", out], { cwd: new URL("../../", import.meta.url), stdio: "pipe" });
-  const roster = JSON.parse(readFileSync(out, "utf8"));
-  assert.equal(JSON.stringify(roster).includes("Ann"), false, "no names in the public file");
-  assert.equal(JSON.stringify(roster).includes("utah.edu"), false, "no emails in the public file");
-  const ann = await signIn(roster, "  ANN ", "correct-horse-12");
-  assert.equal(ann.name, "Ann Lee");
-  assert.equal(ann.email, "ann.lee@utah.edu");
-  assert.equal(ann.cohort, "Fall 2026");
-  assert.match(ann.sid, /^[0-9a-f]{12}$/);
-  assert.equal(await signIn(roster, "ann", "wrong-password"), null);
-  assert.equal(await signIn(roster, "nobody", "correct-horse-12"), null);
-  assert.equal(await signIn(roster, "", ""), null);
-  const generated = readFileSync(csv, "utf8").split("\n")[2].split(",");
-  assert.equal(generated[3], "ben", "username defaults to the email before @");
-  assert.ok(generated[4].length > 12, "password was generated and saved to the CSV");
-  const ben = await signIn(roster, "ben", generated[4]);
-  assert.equal(ben.cohort, "Spring 2027");
+// Accounts are created and checked in the browser; nothing about them is shared.
+const memBackend2 = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), _m: m }; };
+const fast = { iterations: 1000 };
+
+test("accounts: create, sign in, and reject the wrong password", async () => {
+  const be = memBackend2();
+  const acc = createAccounts(be, fast);
+  const ann = await acc.create({ name: "  Ann   Lee ", email: " Ann.Lee@Utah.edu ", cohort: "Fall 2026", password: " correct-horse ", confirm: "correct-horse" });
+  assert.deepEqual({ ...ann, sid: "x" }, { sid: "x", name: "Ann Lee", email: "ann.lee@utah.edu", cohort: "Fall 2026" });
+  assert.match(ann.sid, /^u[0-9a-f]{16}$/);
+  assert.equal(ann.sid, await sidFor("ANN.LEE@utah.edu"), "the id depends only on the email");
+  const ok = await acc.signIn("ANN.lee@utah.edu ", "correct-horse");
+  assert.equal(ok.ok, true);
+  assert.equal(ok.profile.sid, ann.sid);
+  assert.deepEqual(await acc.signIn("ann.lee@utah.edu", "wrong-horse"), { ok: false, reason: "password" });
+  assert.deepEqual(await acc.signIn("ann.lee@utah.edu", ""), { ok: false, reason: "password" });
+  assert.deepEqual(await acc.signIn("nobody@utah.edu", "correct-horse"), { ok: false, reason: "none" });
+  assert.deepEqual(await acc.signIn("", ""), { ok: false, reason: "email" });
+  const stored = be.getItem("ucrew.accounts.v1");
+  assert.equal(stored.includes("correct-horse"), false, "the password itself is never stored");
+  // a fresh instance over the same storage (a page reload) still knows the account
+  assert.equal((await createAccounts(be, fast).signIn("ann.lee@utah.edu", "correct-horse")).ok, true);
+});
+
+test("accounts: validation messages and duplicates", async () => {
+  const acc = createAccounts(memBackend2(), fast);
+  const good = { name: "Bo Kim", email: "bo@utah.edu", cohort: "Spring 2027", password: "abcdef", confirm: "abcdef" };
+  const fails = async (patch, code) => {
+    await assert.rejects(() => acc.create({ ...good, ...patch }), (e) => e instanceof AccountError && e.code === code, code);
+  };
+  await fails({ name: " " }, "name");
+  await fails({ email: "bo@gmail.com" }, "email");
+  await fails({ email: "bo@utah.edu.evil.com" }, "email");
+  await fails({ cohort: "" }, "cohort");
+  await fails({ password: "abcde", confirm: "abcde" }, "password");
+  await fails({ confirm: "abcdeg" }, "confirm");
+  assert.equal((await acc.create(good)).email, "bo@utah.edu");
+  await fails({ email: "BO@utah.edu", name: "Someone Else" }, "exists");
+  assert.equal(emailProblem("a.b+demo@utah.edu"), null, "plus addresses are fine");
+  assert.equal(emailProblem("a@mail.utah.edu"), null, "utah.edu subdomains are fine");
+  assert.match(emailProblem("a@utah.com"), /@utah\.edu/);
+});
+
+test("accounts: reset removes the account so it can be created again", async () => {
+  const be = memBackend2();
+  const acc = createAccounts(be, fast);
+  const base = { name: "Cy Dee", email: "cy@utah.edu", cohort: "Fall 2026", password: "first-pass", confirm: "first-pass" };
+  const first = await acc.create(base);
+  const hist = createStorage(be, first.sid);
+  hist.saveProfile(first);
+  hist.saveAttempt({ id: "t1", submittedAt: "2026-10-01T10:00:00Z", answers: [] });
+  assert.equal((await acc.find("CY@utah.edu")).name, "Cy Dee");
+  hist.wipe();
+  assert.equal(await acc.remove("cy@utah.edu"), true);
+  assert.equal(await acc.remove("cy@utah.edu"), false);
+  assert.equal(await acc.find("cy@utah.edu"), null);
+  assert.deepEqual(hist.getAttempts(), []);
+  assert.equal(hist.getProfile(), null);
+  const again = await acc.create({ ...base, password: "second-pass", confirm: "second-pass" });
+  assert.equal(again.sid, first.sid, "same email, same history namespace, so a restore file still fits");
+  assert.equal((await acc.signIn("cy@utah.edu", "first-pass")).ok, false);
+  assert.equal((await acc.signIn("cy@utah.edu", "second-pass")).ok, true);
+});
+
+test("accounts: two students on one browser stay separate", async () => {
+  const be = memBackend2();
+  const acc = createAccounts(be, fast);
+  const a = await acc.create({ name: "Ann Lee", email: "ann@utah.edu", cohort: "Fall 2026", password: "aaaaaa" });
+  const b = await acc.create({ name: "Ben Ode", email: "ben@utah.edu", cohort: "Fall 2026", password: "bbbbbb" });
+  assert.notEqual(a.sid, b.sid);
+  assert.equal((await acc.signIn("ann@utah.edu", "bbbbbb")).ok, false);
+});
+
+test("accounts: semester choices are generated from the date, or from the config", () => {
+  const opts = cohortOptions({}, new Date("2026-12-07T12:00:00Z"));
+  const values = opts.map((o) => o.value);
+  assert.equal(values[0], "Spring 2027", "newest first, starting with the next semester");
+  assert.equal(values[1], "Fall 2026");
+  assert.equal(values[2], "Summer 2026");
+  assert.equal(values[9], "Spring 2024");
+  assert.equal(values.length, 13, "twelve semesters plus the practice option");
+  assert.equal(values.at(-1), "Demo", "practice option last");
+  assert.match(opts.at(-1).label, /not counted/);
+  assert.equal(new Set(values).size, values.length);
+  assert.deepEqual(cohortOptions({ cohorts: ["Fall 2025", "Spring 2026"] }).map((o) => o.value), ["Fall 2025", "Spring 2026", "Demo"]);
+  assert.equal(cohortOptions({}, new Date("2027-03-01T12:00:00Z"))[0].value, "Summer 2027");
+  assert.equal(cohortOptions({}, new Date("2027-09-01T12:00:00Z"))[0].value, "Spring 2028");
 });
 
 test("retention: cutoff, label and the restore-request email", () => {

@@ -73,6 +73,11 @@ export function createStorage(backend, ns = "") {
     saveProgress: (p) => write(KEYS.progress, p),
     clearProgress: () => store.removeItem(KEYS.progress),
 
+    /** Delete this student's profile, tests and progress from this browser. */
+    wipe() {
+      for (const key of Object.values(KEYS)) store.removeItem(key);
+    },
+
     /** Drop tests submitted before `cutoff` (a Date). Dates that can't be read are kept. Returns how many were removed. */
     prune(cutoff) {
       const all = read(KEYS.attempts, []);

@@ -17,7 +17,7 @@ It is **not** a grading tool, and cheating is out of scope (open notes by design
 | Export = downloaded `.json` + a compressed code in the email body | `mailto:` links cannot attach files. The body code is a backup if the attachment is forgotten. | The code needs about 1.6 KB of URL; if a test ever outgrows common mail-client limits the link drops the code and asks for the attachment. |
 | Grading in the browser, answer keys shipped with the page | No server needed; open notes anyway. | Anyone can read the answers. The bank is public. Fine for this purpose. |
 | History kept in browser localStorage, one namespace per student, with backup/restore | Tiny (about 6 tests over two years is a few hundred KB at most), no server. | Per-device; cleared if the browser data is cleared. `analytics/export_history.py` rebuilds a restore file from the workbook. |
-| Fixed username/password roster, checked in the browser (see [ROSTER.md](ROSTER.md)) | Adds friction between students and ties history to the right person, with no IT involvement. Cohort comes from the roster. | Friction, not security: public site and repo, so a guessed password opens that student's data. |
+| Students create their own account (name, @utah.edu email, semester, password), stored and checked in their browser (see [ACCOUNTS.md](ACCOUNTS.md)) | No student list to maintain, no IT involvement, and history is tied to one person by email. | Friction, not security. Students type their own details, so typos happen; ingest flags likely ones. Passwords don't follow a student to another computer. |
 | Branding copied from energy.utah.edu: official U-CREW logo (`site/assets/ucrew-logo.svg`), Utah red `#be0000`, grays `#414a4b` and friends | The site matches the U-CREW home page. | Myriad Pro and Factoria are licensed Adobe fonts and can't be self-hosted, so they apply only where installed; others see Georgia and the system sans. Replace the logo file if the official one changes. |
 | Browser history is temporary by design: tests older than `history_months` (24) are dropped at sign-in, and students are told so, with a one-click "ask Creed to restore my history" email | Keeps the browser copy honest about being a convenience. The workbook is the permanent record. | A student who clears data before emailing a result can lose that test, so the results screen says to send it. |
 | Per-question self-report: knew it / looked it up / guessed | Makes open-notes data interpretable. | One extra tap per question. |
@@ -30,7 +30,7 @@ It is **not** a grading tool, and cheating is out of scope (open notes by design
 ## Known limits
 
 - With about 30 students per semester, small differences are noise.
-- Cohort comes from the roster; keep `roster/roster.csv` current.
+- Name, email and cohort are typed by students. Check the list at the end of each `ingest.py` run and fix mistakes on the `Attempts` sheet.
 - Item Analysis shows picks for options A-D only (all current questions have four).
 - The recipient email is in `site/config.json`, so it is public.
 
