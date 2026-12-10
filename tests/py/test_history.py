@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "analytics"))
 import export_history as eh  # noqa: E402
 import ingest  # noqa: E402
 import ucrew_bank as ub  # noqa: E402
+import workbook as wbk  # noqa: E402
 from workbook import S_COHORT, S_TRENDS, Store, build_workbook  # noqa: E402
 
 NODE = shutil.which("node")
@@ -212,14 +213,70 @@ class Trends(unittest.TestCase):
     def tearDownClass(cls):
         cls._t.cleanup()
 
-    def test_sheet_is_after_progress_with_five_line_charts(self):
+    def test_sheet_is_after_progress_with_three_bar_and_five_line_charts(self):
         names = self.wb.sheetnames
         self.assertEqual(names[names.index("Progress") + 1], S_TRENDS)
         ws = self.wb[S_TRENDS]
-        self.assertEqual(len(ws._charts), 5)
-        self.assertTrue(all(type(c).__name__ == "LineChart" for c in ws._charts))
-        first = ws._charts[0]
-        self.assertEqual(len(first.series), 1 + 4, "All students plus the four cohorts")
+        self.assertEqual([type(c).__name__ for c in ws._charts], ["BarChart"] * 3 + ["LineChart"] * 5)
+        by_semester, by_cohort, change = ws._charts[:3]
+        self.assertGreaterEqual(len(by_semester.series), 3, "one bar per semester in every cluster")
+        self.assertEqual(len(by_cohort.series), 4, "one bar per cohort")
+        self.assertEqual(len(change.series), 3, "one bar per neighbouring pair of cohorts")
+        month = ws._charts[3]
+        self.assertEqual(len(month.series), 1 + 4, "All students plus the four cohorts")
+
+    def _block(self, ws, marker):
+        hdr = next(r for r in range(1, ws.max_row) if ws.cell(row=r, column=2).value == marker)
+        head = []
+        for c in range(1, 20):
+            v = ws.cell(row=hdr, column=c).value
+            if v is None:
+                break
+            head.append(v)
+        rows = []
+        r = hdr + 1
+        while ws.cell(row=r, column=1).value is not None:
+            rows.append(r)
+            r += 1
+        return hdr, head, rows
+
+    def test_semester_cohort_and_change_tables(self):
+        ws = self.wb[S_TRENDS]
+        hdr, head, rows = self._block(ws, "All semesters")
+        self.assertEqual(head[:2], ["Area", "All semesters"])
+        self.assertEqual(head[2:], sorted(head[2:], key=lambda t: (int(t[-4:]), ["Spring", "Summer", "Fall"].index(t.split()[0]))))
+        labels = [ws.cell(row=r, column=1).value for r in rows]
+        self.assertEqual(labels[-1], "All areas")
+        self.assertIn("Philosophy & Core Mantras", labels)
+        self.assertIn("Tests", labels)
+        area_row = rows[labels.index("Philosophy & Core Mantras")]
+        formula = str(ws.cell(row=area_row, column=3).value)
+        self.assertIn("COUNTIFS", formula)
+        self.assertIn("$G$4", formula, "the Tests dropdown drives it")
+        _, head2, rows2 = self._block(ws, "All cohorts")
+        self.assertEqual(head2[2:], ["Spring 2025", "Fall 2025", "Spring 2026", "Fall 2026"], "cohorts run oldest to newest")
+        _, head3, rows3 = self._block(ws, "Newest vs oldest")
+        self.assertEqual(head3[2:], ["Fall 2025 vs Spring 2025", "Spring 2026 vs Fall 2025", "Fall 2026 vs Spring 2026"])
+        self.assertEqual(len(rows3), len(rows2) - 1, "no Tests row in the change table")
+
+    def test_tests_dropdown_next_to_the_area_dropdown(self):
+        ws = self.wb[S_TRENDS]
+        self.assertEqual(ws["B4"].value, "All tests")
+        self.assertIn("$B$4", ws["G4"].value)
+        cells = {str(rng) for dv in ws.data_validations.dataValidation for rng in dv.sqref.ranges}
+        self.assertEqual(cells, {"B3", "B4"})
+
+    def test_term_helpers(self):
+        self.assertEqual(wbk._term_of(dt.date(2026, 5, 31)), (2026, 0))
+        self.assertEqual(wbk._term_of(dt.date(2026, 6, 1)), (2026, 1))
+        self.assertEqual(wbk._term_of(dt.date(2026, 8, 1)), (2026, 2))
+        self.assertEqual(wbk._term_bounds((2026, 2)), (dt.date(2026, 8, 1), dt.date(2027, 1, 1)))
+        self.assertEqual(wbk._term_bounds((2026, 0)), (dt.date(2026, 1, 1), dt.date(2026, 6, 1)))
+        self.assertEqual(wbk._cohort_order(["Fall 2026", "Demo", "Spring 2025", "Summer 2025", "Other"]),
+                         ["Spring 2025", "Summer 2025", "Fall 2026", "Demo", "Other"])
+        ramp = wbk._ramp(5)
+        self.assertEqual((ramp[0], ramp[-1]), ("BFC8C8", wbk.CRIMSON))
+        self.assertEqual(wbk._ramp(1), [wbk.CRIMSON])
 
     def test_months_span_the_history_and_gaps_stay_empty(self):
         ws = self.wb[S_TRENDS]
@@ -255,7 +312,7 @@ class Trends(unittest.TestCase):
     def test_rebuild_keeps_everything(self):
         self.assertEqual(ingest.main(["--rebuild", "--workbook", str(self.wb_path)]), 0)
         again = load_workbook(self.wb_path)
-        self.assertEqual(len(again[S_TRENDS]._charts), 5)
+        self.assertEqual(len(again[S_TRENDS]._charts), 8)
         self.assertEqual(len(again["Section Summary"]._images), 1)
 
     def test_empty_workbook_still_builds(self):
@@ -271,7 +328,7 @@ class Trends(unittest.TestCase):
         path = one / "r.xlsx"
         self.assertEqual(ingest.main([str(next((one / "in").glob("*_t1.json"))), "--workbook", str(path)]), 0)
         ws = load_workbook(path)[S_TRENDS]
-        self.assertEqual(len(ws._charts), 5)
+        self.assertEqual(len(ws._charts), 7, "the change-between-cohorts chart needs two cohorts")
 
 
 class Rebuild(unittest.TestCase):

@@ -56,7 +56,7 @@ so older tests whose questions changed show a "reworded since" note.
 | **Section Summary** | See accuracy by area, and how students say they answered. Yellow cells filter by cohort and test number. |
 | **By Cohort** | Compare cohorts area by area. |
 | **Progress** | See accuracy by test number: test 1 is each student's baseline, later tests show change. The best view for "did training work?" |
-| **Trends** | See five line charts and their tables: accuracy by month, by test number with a line per cohort, each area by month, how students answered by test number, and every student's path. Pick an area in the yellow cell to trend one area in charts 1 and 2. |
+| **Trends** | See eight charts and their tables. Bar charts: (1) accuracy by area with one bar per semester, (2) accuracy by area with one bar per cohort, (3) the point change between neighbouring cohorts. Line charts: (4) accuracy by month, (5) by test number with a line per cohort, (6) each area by month, (7) how students answered by test number, (8) every student's path. Yellow cells pick the area (charts 4 and 5) and which tests count (charts 1 to 3). |
 | **Student Progress** | See each student's first vs latest test and their latest result by area. |
 | **Item Analysis** | Find questions that are too hard, too easy, or keyed wrong, and which wrong options students pick. |
 | **Attempts**, **Responses** | Raw data: one row per test, one row per answer (including the option order the student saw). |
@@ -82,6 +82,12 @@ cohort, test number, area, correct and how-answered columns).
 
 ## Reading the Trends sheet
 
+- **Semester bars (chart 1)** group every test by the semester it was submitted: Spring to May, Summer June-July, Fall August-December (the same
+  cut-offs the sign-up form uses). **Cohort bars (chart 2)** group by the semester each student started, so one student appears in one cohort for good.
+- **"Tests included"** (yellow cell, top of the sheet) limits charts 1 to 3 to all tests or just Test 1, Test 2 and so on. Use **Test 1** to compare how
+  cohorts *started*: with **All tests**, an older cohort has taken more tests and has improved with practice, so it will usually look better than a new one.
+- **Chart 3** is newer cohort minus older cohort, in percentage points (a drop from 90% to 70% is -20 pts, not -22%). Green means the newer cohort did better.
+- Bars show at most the 8 latest semesters or cohorts (6 pairs in chart 3). The tables keep all of them.
 - **Month charts** group tests by the month they were submitted (UTC). Each point pools every answer behind it, so a month with a
   few tests is noisy: those rows are grey italic (fewer than 5 tests).
 - **Gaps are real.** A cohort has no point where it took no test (a new cohort starts partway along; a cohort stops when its students

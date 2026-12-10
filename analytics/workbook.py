@@ -7,6 +7,7 @@ those two sheets, so charts and tables recalculate if you edit or add data.
 from __future__ import annotations
 
 import datetime as dt
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -317,7 +318,7 @@ def _readme(ws):
         ("Section Summary: accuracy and self-reported 'how answered' by area. Use the yellow filters for cohort and test number.", f_base),
         ("By Cohort: accuracy by area for each cohort. Compare cohorts, or see how a cohort did on what you trained.", f_base),
         ("Progress: accuracy by test number (1st test, 2nd test...). This is the closest view of whether training is working.", f_base),
-        ("Trends: line charts of accuracy over calendar time, by test number for each cohort, by area, and for every student. Pick an area in the yellow cell.", f_base),
+        ("Trends: bar charts of accuracy by area for each semester and each cohort (and the change between cohorts), plus line charts over time, by test number, by area and for every student. Yellow cells pick the area and which tests count.", f_base),
         ("Student Progress: each student's first vs latest test, and their latest result by area.", f_base),
         ("Item Analysis: how every question performs (too hard, too easy, suspicious key). Use it to fix the bank.", f_base),
         ("Attempts and Responses: the raw data. One row per test, and one row per answer.", f_base),
@@ -743,7 +744,7 @@ def _trends(ws, sections, attempts, responses, attempt_no, by_id, cohorts):
     ws["A2"].font = f_note
 
     # ---- area selector (drives charts 1 and 2)
-    ws["A3"], ws["B3"] = "Area (charts 1 and 2)", "All areas"
+    ws["A3"], ws["B3"] = "Area (charts 4 and 5)", "All areas"
     ws["A3"].font = f_bold
     ws.merge_cells("B3:E3")
     for c in range(2, 6):
@@ -761,9 +762,29 @@ def _trends(ws, sections, attempts, responses, attempt_no, by_id, cohorts):
     dv.add("B3")
     AREA = "$G$3"
 
-    # ---- 1. accuracy by month
-    row = 5
-    _trend_head(ws, row, "1. Accuracy by month", "Tests submitted in each month. Grey italic rows have fewer than "
+    # ---- tests selector (drives charts 1 to 3)
+    tests_list = ["All tests"] + [f"Test {n}" for n in range(1, max_n + 1)]
+    ws["A4"], ws["B4"] = "Tests included (charts 1 to 3)", "All tests"
+    ws["A4"].font = f_bold
+    ws.merge_cells("B4:E4")
+    for c in range(2, 6):
+        ws.cell(row=4, column=c).fill = fill_input
+    ws["B4"].font = f_input
+    ws["B4"].alignment = Alignment(horizontal="left")
+    ws["G4"] = '=IF($B$4="All tests",">0",VALUE(MID($B$4,6,3)))'
+    ws["F4"] = "criteria:"
+    ws["F4"].font = ws["G4"].font = f_note
+    ws.cell(row=2, column=LIST_COL + 1, value="Tests list").font = f_note
+    for i, v in enumerate(tests_list, start=3):
+        ws.cell(row=i, column=LIST_COL + 1, value=v).font = f_note
+    dv2 = DataValidation(type="list", formula1=f"=${L(LIST_COL + 1)}$3:${L(LIST_COL + 1)}${2 + len(tests_list)}", allow_blank=False)
+    ws.add_data_validation(dv2)
+    dv2.add("B4")
+
+    row = _term_blocks(ws, 6, areas, attempts, sub, cohorts, max_n)
+
+    # ---- 4. accuracy by month
+    _trend_head(ws, row, "4. Accuracy by month", "Tests submitted in each month. Grey italic rows have fewer than "
                 f"{MIN_TESTS} tests, so read them loosely.")
     ch1_at, hdr = f"A{row + 2}", row + 2 + CHART_ROWS
     head = ["Month", "Tests", "All students"] + cohorts
@@ -785,7 +806,7 @@ def _trends(ws, sections, attempts, responses, attempt_no, by_id, cohorts):
     for r in range(hdr + 1, last + 1):
         ws.cell(row=r, column=1).alignment = Alignment(horizontal="left")
     _grey_small(ws, hdr, last, len(head), "B")
-    ch = _trend_chart(ws, "1. Accuracy by month", "Accuracy", "Month tests were submitted", ch1_at)
+    ch = _trend_chart(ws, "4. Accuracy by month", "Accuracy", "Month tests were submitted", ch1_at)
     ch.x_axis.number_format = "mmm yyyy"
     ch.series.append(_col_series(ws, 3, hdr, last, CRIMSON, width_pt=3, size=7))
     for k, co in enumerate(chart_cohorts):
@@ -795,7 +816,7 @@ def _trends(ws, sections, attempts, responses, attempt_no, by_id, cohorts):
 
     # ---- 2. accuracy by test number, one line per cohort
     row = last + 3
-    _trend_head(ws, row, "2. Accuracy by test number", "Test 1 is each student's first test. Lines that climb are cohorts "
+    _trend_head(ws, row, "5. Accuracy by test number", "Test 1 is each student's first test. Lines that climb are cohorts "
                 "improving as they train; compare their starting points too.")
     ch2_at, hdr = f"A{row + 2}", row + 2 + CHART_ROWS
     head = ["Test #", "Tests", "All students"] + cohorts
@@ -816,7 +837,7 @@ def _trends(ws, sections, attempts, responses, attempt_no, by_id, cohorts):
     for r in range(hdr + 1, last + 1):
         ws.cell(row=r, column=1).alignment = Alignment(horizontal="left")
     _grey_small(ws, hdr, last, len(head), "B")
-    ch = _trend_chart(ws, "2. Accuracy by test number", "Accuracy", "Test #", ch2_at)
+    ch = _trend_chart(ws, "5. Accuracy by test number", "Accuracy", "Test #", ch2_at)
     ch.series.append(_col_series(ws, 3, hdr, last, CRIMSON, width_pt=3, size=7))
     for k, co in enumerate(chart_cohorts):
         ch.series.append(_col_series(ws, 4 + cohorts.index(co), hdr, last, SERIES_COLORS[k % len(SERIES_COLORS)],
@@ -825,7 +846,7 @@ def _trends(ws, sections, attempts, responses, attempt_no, by_id, cohorts):
 
     # ---- 3. every area over time (all students)
     row = last + 3
-    _trend_head(ws, row, "3. Each area by month (all students)", "Which areas are rising, and which stay weak. "
+    _trend_head(ws, row, "6. Each area by month (all students)", "Which areas are rising, and which stay weak. "
                 "Dashed lines are the areas past the ninth.")
     ch3_at, hdr = f"A{row + 2}", row + 2 + CHART_ROWS
     head = ["Month", "Tests"] + [s["title"] for s in areas]
@@ -845,7 +866,7 @@ def _trends(ws, sections, attempts, responses, attempt_no, by_id, cohorts):
     for r in range(hdr + 1, last + 1):
         ws.cell(row=r, column=1).alignment = Alignment(horizontal="left")
     _grey_small(ws, hdr, last, len(head), "B")
-    ch = _trend_chart(ws, "3. Accuracy by area and month", "Accuracy", "Month tests were submitted", ch3_at, ymin=0)
+    ch = _trend_chart(ws, "6. Accuracy by area and month", "Accuracy", "Month tests were submitted", ch3_at, ymin=0)
     ch.x_axis.number_format = "mmm yyyy"
     for j in range(len(areas)):
         ch.series.append(_col_series(ws, 3 + j, hdr, last, SERIES_COLORS[j % len(SERIES_COLORS)], width_pt=1.75,
@@ -854,7 +875,7 @@ def _trends(ws, sections, attempts, responses, attempt_no, by_id, cohorts):
 
     # ---- 4. how students answered, by test number
     row = last + 3
-    _trend_head(ws, row, "4. How students answered, by test number",
+    _trend_head(ws, row, "7. How students answered, by test number",
                 "Training working shows as 'Knew it' rising while 'Looked it up' and 'Guessed' fall. Self-reported.")
     ch4_at, hdr = f"A{row + 2}", row + 2 + CHART_ROWS
     head = ["Test #", "Answers", "Knew it", "Looked it up", "Guessed"]
@@ -870,14 +891,14 @@ def _trends(ws, sections, attempts, responses, attempt_no, by_id, cohorts):
     _trend_table_style(ws, hdr, last, len(head), 3, scale=False)
     for r in range(hdr + 1, last + 1):
         ws.cell(row=r, column=1).alignment = Alignment(horizontal="left")
-    ch = _trend_chart(ws, "4. How students answered", "Share of answers", "Test #", ch4_at, ymin=0, width=20)
+    ch = _trend_chart(ws, "7. How students answered", "Share of answers", "Test #", ch4_at, ymin=0, width=20)
     for c, color in ((3, "17704F"), (4, "0B5CAD"), (5, "A64B00")):
         ch.series.append(_col_series(ws, c, hdr, last, color, width_pt=2.25, size=6))
     _cats(ch, Reference(ws, min_col=1, min_row=hdr + 1, max_row=last))
 
     # ---- 5. every student
     row = last + 3
-    _trend_head(ws, row, "5. Every student, test by test",
+    _trend_head(ws, row, "8. Every student, test by test",
                 "Each grey line is one student; the red line is the average of all students. "
                 "A lone dot is a student with one test so far.")
     ch5_at, hdr = f"A{row + 2}", row + 2 + CHART_ROWS
@@ -912,7 +933,7 @@ def _trends(ws, sections, attempts, responses, attempt_no, by_id, cohorts):
     for c in range(1, len(head) + 1):
         ws.cell(row=r0, column=c).font = f_bold
         ws.cell(row=r0, column=c).fill = fill_total
-    ch = _trend_chart(ws, "5. Every student, test by test (grey) and the average (red)", "Accuracy", "Test #", ch5_at,
+    ch = _trend_chart(ws, "8. Every student, test by test (grey) and the average (red)", "Accuracy", "Test #", ch5_at,
                       ymin=0, legend=False)
     for i in range(len(students)):
         r = r0 + 1 + i
@@ -927,3 +948,227 @@ def _trends(ws, sections, attempts, responses, attempt_no, by_id, cohorts):
     for c, w in enumerate([27, 28, 14] + [13] * 15, start=1):
         ws.column_dimensions[L(c)].width = w
     ws.column_dimensions[L(LIST_COL)].width = 24
+    ws.column_dimensions[L(LIST_COL + 1)].width = 14
+
+
+# ---------------------------------------------------------------- semester / cohort bar charts
+TERM_NAMES = ["Spring", "Summer", "Fall"]
+TERM_START_MONTH = (1, 6, 8)  # same cut-offs as the site's cohort list: Spring to May, Summer Jun-Jul, Fall Aug-Dec
+BAR_ROWS = 23                 # rows reserved above a bar chart's table
+BAR_SERIES = 8                # bars per cluster; the tables keep every semester and cohort
+GREY_TXT = "8A9696"
+
+
+def _term_of(d) -> tuple[int, int]:
+    return d.year, (0 if d.month <= 5 else 1 if d.month <= 7 else 2)
+
+
+def _term_label(k) -> str:
+    return f"{TERM_NAMES[k[1]]} {k[0]}"
+
+
+def _term_bounds(k):
+    start = dt.date(k[0], TERM_START_MONTH[k[1]], 1)
+    end = dt.date(k[0] + 1, 1, 1) if k[1] == 2 else dt.date(k[0], TERM_START_MONTH[k[1] + 1], 1)
+    return start, end
+
+
+def _cohort_order(cohorts: list[str]) -> list[str]:
+    """Oldest first. Labels like 'Fall 2025' sort by date; anything else keeps its order, after them."""
+    def key(item):
+        i, c = item
+        m = re.fullmatch(r"\s*(Spring|Summer|Fall)\s+(\d{4})\s*", str(c), re.I)
+        return (0, int(m.group(2)), TERM_NAMES.index(m.group(1).title()), i) if m else (1, 0, 0, i)
+    return [c for _, c in sorted(enumerate(cohorts), key=key)]
+
+
+def _ramp(n: int, old: str = "BFC8C8", new: str = CRIMSON) -> list[str]:
+    """Oldest grey to newest crimson, so the newest bar in each cluster stands out."""
+    if n <= 1:
+        return [new]
+    a, b = [int(old[i:i + 2], 16) for i in (0, 2, 4)], [int(new[i:i + 2], 16) for i in (0, 2, 4)]
+    return ["%02X%02X%02X" % tuple(round(a[j] + (b[j] - a[j]) * i / (n - 1)) for j in range(3)) for i in range(n)]
+
+
+def _bar_chart(ws, title, ytitle, anchor, signed=False, width=31, height=11):
+    ch = BarChart()
+    ch.type, ch.grouping = "col", "clustered"
+    _chart_base(ch, title, ytitle, None)
+    ch.gapWidth, ch.overlap = 60, 0
+    ch.width, ch.height = width, height
+    ch.legend.position = "b"
+    if signed:
+        ch.y_axis.number_format = '+0;-0;0'
+        ch.x_axis.tickLblPos = "low"  # keep the area names at the bottom when bars go negative
+    else:
+        ch.y_axis.scaling.min, ch.y_axis.scaling.max = 0, 1
+        ch.y_axis.majorUnit = 0.1
+        ch.y_axis.number_format = "0%"
+    ws.add_chart(ch, anchor)
+    return ch
+
+
+def _bar_series(ws, col, first, last, title, color):
+    s = Series(Reference(ws, min_col=col, min_row=first, max_row=last), title=str(title))
+    s.graphicalProperties = GraphicalProperties(solidFill=color)
+    s.graphicalProperties.line.solidFill = color
+    s.invertIfNegative = False
+    return s
+
+
+def _bar_table_style(ws, hdr, first, last, ncols, fmt, tests_row=None):
+    _style_header(ws, hdr, ncols, 34)
+    for c in range(2, ncols + 1):
+        ws.cell(row=hdr, column=c).alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    for r in range(hdr + 1, last + 1):
+        for c in range(1, ncols + 1):
+            cell = ws.cell(row=r, column=c)
+            cell.border = Border(bottom=Side(style="thin", color=RULE))
+            if c >= 2:
+                cell.alignment = Alignment(horizontal="center")
+    for r in range(first, last + 1):
+        for c in range(2, ncols + 1):
+            ws.cell(row=r, column=c).number_format = fmt
+        ws.cell(row=r, column=1).alignment = Alignment(wrap_text=True, vertical="center")
+        if len(str(ws.cell(row=r, column=1).value)) > 30:
+            ws.row_dimensions[r].height = 27
+    for c in range(1, ncols + 1):  # the "All areas" row
+        ws.cell(row=last, column=c).font = f_bold
+        ws.cell(row=last, column=c).fill = fill_total
+    if tests_row:
+        for c in range(1, ncols + 1):
+            ws.cell(row=tests_row, column=c).font = f_note
+        ws.conditional_formatting.add(f"B{first}:{L(ncols)}{last}", FormulaRule(
+            formula=[f"B${tests_row}<{MIN_TESTS}"], font=Font(italic=True, color=GREY_TXT)))
+
+
+def _term_blocks(ws, row, areas, attempts, sub, cohorts, max_n) -> int:
+    """Charts 1-3: accuracy per area by semester, by cohort, and the change between cohorts. Returns the next free row."""
+    A, R, TESTS = S_ATTEMPTS, S_RESPONSES, "$G$4"
+    labels = [s["title"] for s in areas] + ["All areas"]
+    terms = sorted({_term_of(d) for d in sub.values()})
+    ordered = _cohort_order(cohorts)
+
+    def area_crit(r, label):
+        return '"*"' if label == "All areas" else f"$A{r}"
+
+    # ---- 1. by semester
+    _trend_head(ws, row, "1. Accuracy by area and semester",
+                "Each bar is the average accuracy of every test submitted in that semester (Spring to May, Summer Jun-Jul, "
+                "Fall Aug-Dec). Grey italic columns have fewer than 5 tests.")
+    at, hdr = f"A{row + 2}", row + 2 + BAR_ROWS
+    heads = ["Area", "All semesters"] + [_term_label(t) for t in terms]
+    for c, h in enumerate(heads, start=1):
+        ws.cell(row=hdr, column=c, value=h)
+    r_s, r_e, r_n = hdr + 1, hdr + 2, hdr + 3
+    ws.cell(row=r_s, column=1, value="Semester starts")
+    ws.cell(row=r_e, column=1, value="Next semester starts")
+    ws.cell(row=r_n, column=1, value="Tests")
+    ws.cell(row=r_n, column=2, value=f"=COUNTIFS({A}!$E:$E,{TESTS})")
+    for j, t in enumerate(terms):
+        col = 3 + j
+        st, en = _term_bounds(t)
+        ws.cell(row=r_s, column=col, value=st).number_format = "d mmm yyyy"
+        ws.cell(row=r_e, column=col, value=en).number_format = "d mmm yyyy"
+        ws.cell(row=r_n, column=col, value=f'=COUNTIFS({A}!$G:$G,">="&{L(col)}${r_s},{A}!$G:$G,"<"&{L(col)}${r_e},{A}!$E:$E,{TESTS})')
+    first = hdr + 4
+    for i, label in enumerate(labels):
+        r = first + i
+        ws.cell(row=r, column=1, value=label)
+        base = f"{R}!$G:$G,{area_crit(r, label)},{R}!$D:$D,{TESTS}"
+        ws.cell(row=r, column=2, value=_ratio(f"COUNTIFS({base},{R}!$M:$M,1)", f"COUNTIFS({base})"))
+        for j in range(len(terms)):
+            col = 3 + j
+            b = f'{base},{R}!$E:$E,">="&{L(col)}${r_s},{R}!$E:$E,"<"&{L(col)}${r_e}'
+            ws.cell(row=r, column=col, value=_ratio(f"COUNTIFS({b},{R}!$M:$M,1)", f"COUNTIFS({b})"))
+    last = first + len(labels) - 1
+    _bar_table_style(ws, hdr, first, last, len(heads), PCT, tests_row=r_n)
+    for r in (r_s, r_e, r_n):
+        for c in range(2, len(heads) + 1):
+            ws.cell(row=r, column=c).alignment = Alignment(horizontal="center")
+        ws.cell(row=r, column=1).alignment = Alignment(horizontal="left")
+    ws.cell(row=r_n, column=2).number_format = "0"
+    for j in range(len(terms)):
+        ws.cell(row=r_n, column=3 + j).number_format = "0"
+    _scale(ws, f"B{first}:{L(len(heads))}{last}")
+    shown = list(range(len(terms)))[-BAR_SERIES:]
+    ch = _bar_chart(ws, "1. Average accuracy by area, one bar per semester", "Accuracy", at)
+    for color, j in zip(_ramp(len(shown)), shown):
+        ch.series.append(_bar_series(ws, 3 + j, first, last, heads[2 + j], color))
+    ch.set_categories(Reference(ws, min_col=1, min_row=first, max_row=last))
+
+    # ---- 2. by cohort
+    row = last + 3
+    _trend_head(ws, row, "2. Accuracy by area and cohort",
+                "Each bar is the average accuracy of one cohort (the semester students were onboarded). 'All tests' lets older cohorts' "
+                "later, higher scores lift their average; pick 'Test 1' above to compare how each cohort started.")
+    at, hdr2 = f"A{row + 2}", row + 2 + BAR_ROWS
+    heads2 = ["Area", "All cohorts"] + ordered
+    for c, h in enumerate(heads2, start=1):
+        ws.cell(row=hdr2, column=c, value=h)
+    r_n2 = hdr2 + 1
+    ws.cell(row=r_n2, column=1, value="Tests")
+    ws.cell(row=r_n2, column=2, value=f"=COUNTIFS({A}!$E:$E,{TESTS})")
+    for j in range(len(ordered)):
+        col = 3 + j
+        ws.cell(row=r_n2, column=col, value=f"=COUNTIFS({A}!$D:$D,{L(col)}${hdr2},{A}!$E:$E,{TESTS})")
+    first2 = hdr2 + 2
+    for i, label in enumerate(labels):
+        r = first2 + i
+        ws.cell(row=r, column=1, value=label)
+        base = f"{R}!$G:$G,{area_crit(r, label)},{R}!$D:$D,{TESTS}"
+        ws.cell(row=r, column=2, value=_ratio(f"COUNTIFS({base},{R}!$M:$M,1)", f"COUNTIFS({base})"))
+        for j in range(len(ordered)):
+            col = 3 + j
+            b = f"{base},{R}!$C:$C,{L(col)}${hdr2}"
+            ws.cell(row=r, column=col, value=_ratio(f"COUNTIFS({b},{R}!$M:$M,1)", f"COUNTIFS({b})"))
+    last2 = first2 + len(labels) - 1
+    _bar_table_style(ws, hdr2, first2, last2, len(heads2), PCT, tests_row=r_n2)
+    for c in range(2, len(heads2) + 1):
+        ws.cell(row=r_n2, column=c).alignment = Alignment(horizontal="center")
+        ws.cell(row=r_n2, column=c).number_format = "0"
+    ws.cell(row=r_n2, column=1).alignment = Alignment(horizontal="left")
+    _scale(ws, f"B{first2}:{L(len(heads2))}{last2}")
+    shown = list(range(len(ordered)))[-BAR_SERIES:]
+    ch = _bar_chart(ws, "2. Average accuracy by area, one bar per cohort", "Accuracy", at)
+    for color, j in zip(_ramp(len(shown)), shown):
+        ch.series.append(_bar_series(ws, 3 + j, first2, last2, heads2[2 + j], color))
+    ch.set_categories(Reference(ws, min_col=1, min_row=first2, max_row=last2))
+    row = last2 + 3
+
+    # ---- 3. change between neighbouring cohorts
+    if len(ordered) < 2:
+        ws.cell(row=row, column=1, value="3. Change between cohorts: needs two or more cohorts with results.").font = f_section
+        return row + 3
+    _trend_head(ws, row, "3. Change in accuracy between cohorts (percentage points)",
+                "Newer cohort minus the cohort before it, per area. Green: the newer cohort scored higher. "
+                "'Newest vs oldest' compares the last cohort with the first.")
+    at, hdr3 = f"A{row + 2}", row + 2 + BAR_ROWS
+    heads3 = ["Area", "Newest vs oldest"] + [f"{ordered[j]} vs {ordered[j - 1]}" for j in range(1, len(ordered))]
+    for c, h in enumerate(heads3, start=1):
+        ws.cell(row=hdr3, column=c, value=h)
+    first3 = hdr3 + 1
+    for i, label in enumerate(labels):
+        r, src = first3 + i, first2 + i
+        ws.cell(row=r, column=1, value=label)
+
+        def diff(cur, prev):
+            a, b = f"{L(cur)}{src}", f"{L(prev)}{src}"
+            return f'=IF(AND(ISNUMBER({a}),ISNUMBER({b})),({a}-{b})*100,"")'
+        ws.cell(row=r, column=2, value=diff(2 + len(ordered), 3))
+        for j in range(1, len(ordered)):
+            ws.cell(row=r, column=2 + j, value=diff(3 + j, 2 + j))
+    last3 = first3 + len(labels) - 1
+    _bar_table_style(ws, hdr3, first3, last3, len(heads3), '+0.0" pts";-0.0" pts";0.0" pts"')
+    ws.row_dimensions[hdr3].height = 46
+    rng = f"B{first3}:{L(len(heads3))}{last3}"
+    ws.conditional_formatting.add(rng, FormulaRule(formula=[f"AND(ISNUMBER(B{first3}),B{first3}>0)"],
+                                                   font=Font(color="17704F", bold=True), fill=PatternFill("solid", bgColor="E3F3EC")))
+    ws.conditional_formatting.add(rng, FormulaRule(formula=[f"AND(ISNUMBER(B{first3}),B{first3}<0)"],
+                                                   font=Font(color="A64B00", bold=True), fill=PatternFill("solid", bgColor="FBEADB")))
+    ch = _bar_chart(ws, "3. Change in accuracy from the cohort before (percentage points)", "Points", at, signed=True)
+    idx = list(range(1, len(ordered)))[-6:]
+    for color, j in zip(_ramp(len(idx)), idx):
+        ch.series.append(_bar_series(ws, 2 + j, first3, last3, heads3[1 + j], color))
+    ch.set_categories(Reference(ws, min_col=1, min_row=first3, max_row=last3))
+    return last3 + 3
