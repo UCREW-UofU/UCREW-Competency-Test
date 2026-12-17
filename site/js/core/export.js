@@ -13,7 +13,7 @@ const MAX_MAILTO = 1900; // stay under common mail-client URL limits
 export function buildExport(profile, attempt) {
   return {
     schema: SCHEMA,
-    app: "ucrew-competency-test",
+    app: "ucrew-skills-challenge",
     attempt_id: attempt.id,
     name: profile.name,
     email: profile.email.trim().toLowerCase(),
@@ -90,7 +90,7 @@ export function exportFilename(exportObj) {
 
 export function mailSubject(config, exportObj) {
   const day = (exportObj.submitted_at || "").slice(0, 10);
-  return `${config.email_subject_prefix || "UCREW competency results"} - ${exportObj.name} - ${exportObj.cohort} - ${day}`;
+  return `${config.email_subject_prefix || "UCREW skills challenge results"} - ${exportObj.name} - ${exportObj.cohort} - ${day}`;
 }
 
 /**
@@ -102,7 +102,7 @@ export function buildMailto(config, exportObj, code) {
   const head = [
     `Hi ${config.recipient_name || "there"},`,
     "",
-    `Here are my competency test results.`,
+    `Here are my skills challenge results.`,
     "",
     "Please keep the file attached to this email (if it isn't, attach the .json file that just downloaded).",
     "",

@@ -28,9 +28,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "tools"))
 
 from ucrew_bank import BankError, load_compiled  # noqa: E402
-from workbook import FLAG_NAMES, load_store  # noqa: E402
+from workbook import FLAG_NAMES, adopt_legacy_workbook, load_store  # noqa: E402
 
-DEFAULT_WORKBOOK = HERE / "UCREW_Competency_Results.xlsx"
+DEFAULT_WORKBOOK = HERE / "UCREW_Skills_Challenge_Results.xlsx"
 DEFAULT_OUT = HERE / "exports"
 FLAG_KEYS = {v: k for k, v in FLAG_NAMES.items()}
 OLDER = " [older wording]"
@@ -104,6 +104,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     wb_path = Path(args.workbook)
+    adopt_legacy_workbook(wb_path)
     if not wb_path.exists():
         print(f"No workbook at {wb_path}. Run analytics/ingest.py first.")
         return 1

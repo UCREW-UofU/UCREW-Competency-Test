@@ -96,7 +96,7 @@ test("stats: history is chronological and aggregates add up", () => {
 const profile = { name: "Test Student", email: "Test.Student@Utah.edu ", cohort: "Fall 2026" };
 const attempt = { id: "att-1", startedAt: "2026-12-06T16:00:00.000Z", submittedAt: "2026-12-06T16:25:00.000Z", bankVersion: "v1",
   answers: answers.map((a) => ({ ...a, snap: { stem: "SHOULD NOT LEAK" }, order: ["A"] })) };
-const config = { export_email: "creed@example.edu", recipient_name: "Creed", email_subject_prefix: "UCREW competency results" };
+const config = { export_email: "creed@example.edu", recipient_name: "Creed", email_subject_prefix: "UCREW skills challenge results" };
 
 test("export: normalizes email, drops snapshots, keeps compact answers", () => {
   const e = buildExport(profile, attempt);
@@ -287,7 +287,7 @@ test("retention: cutoff, label and the restore-request email", () => {
   assert.equal(cutoffDate({ history_months: 24 }, now).getUTCFullYear(), 2024);
   assert.equal(retentionLabel({ history_months: 24 }), "two years");
   assert.equal(retentionLabel({ history_months: 18 }), "18 months");
-  const url = restoreRequestMailto({ export_email: "boss@utah.edu", recipient_name: "Creed", email_subject_prefix: "UCREW competency results" },
+  const url = restoreRequestMailto({ export_email: "boss@utah.edu", recipient_name: "Creed", email_subject_prefix: "UCREW skills challenge results" },
     { name: "Test Student", email: "ts@utah.edu", cohort: "Fall 2026" });
   assert.ok(url.startsWith("mailto:boss@utah.edu?subject="));
   const body = decodeURIComponent(url.split("&body=")[1]);
