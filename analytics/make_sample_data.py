@@ -95,7 +95,7 @@ def main():
                                     "c": q["answer"] if ok else rnd.choice(wrong), "ok": int(ok), "f": flag,
                                     "t": rnd.randint(8, 90) + (40 if flag == "l" else 0),
                                     "o": "".join(rnd.sample([o["id"] for o in q["options"]], len(q["options"])))})
-            obj = {"schema": 1, "app": "ucrew-competency-test", "attempt_id": str(uuid.UUID(int=rnd.getrandbits(128))),
+            obj = {"schema": 1, "app": "ucrew-skills-challenge", "attempt_id": str(uuid.UUID(int=rnd.getrandbits(128))),
                    "name": sample_name(i), "email": f"student{i:02d}@utah.edu", "cohort": cohort,
                    "started_at": (when - dt.timedelta(minutes=25)).isoformat() + "Z", "submitted_at": when.isoformat() + "Z",
                    "bank_version": "sample", "answers": answers}

@@ -36,9 +36,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "tools"))
 
 from ucrew_bank import BankError, load_compiled, load_meta  # noqa: E402
-from workbook import FLAG_NAMES, Store, build_workbook, load_store  # noqa: E402
+from workbook import FLAG_NAMES, Store, adopt_legacy_workbook, build_workbook, load_store  # noqa: E402
 
-DEFAULT_WORKBOOK = HERE / "UCREW_Competency_Results.xlsx"
+DEFAULT_WORKBOOK = HERE / "UCREW_Skills_Challenge_Results.xlsx"
 CODE_RE = re.compile(r"-----BEGIN UCREW RESULTS-----(.*?)-----END UCREW RESULTS-----", re.S)
 BARE_CODE_RE = re.compile(r"UCREW[01]\.[A-Za-z0-9_\-]{20,}")
 REQUIRED = ("attempt_id", "name", "email", "cohort", "submitted_at", "answers")
@@ -259,6 +259,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     wb_path = Path(args.workbook)
+    adopt_legacy_workbook(wb_path)
     store: Store = load_store(wb_path)
     have = {a["attempt_id"] for a in store.attempts}
     now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
