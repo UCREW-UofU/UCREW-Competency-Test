@@ -112,7 +112,7 @@ test("export: normalizes email, drops snapshots, keeps compact answers", () => {
 test("export: code round-trips", async () => {
   const e = buildExport(profile, attempt);
   const code = await encodeCode(e);
-  assert.match(code, /^UCREW1\.[A-Za-z0-9_-]+$/);
+  assert.match(code, /^UCREW3\.[A-Za-z0-9_-]+$/);
   assert.deepEqual(await decodeCode(code), e);
   assert.deepEqual(await decodeCode(wrapCode(code).replace(CODE_BEGIN, "").replace(/-----END.*/, "")), e, "whitespace and line wraps are ignored");
 });
@@ -125,6 +125,20 @@ test("export: realistic 33-answer test fits in a mailto link with the code inclu
   assert.ok(mail.codeIncluded, `mailto length ${mail.url.length}`);
   assert.ok(mail.url.length <= 1900);
   assert.ok(mail.url.startsWith("mailto:creed@example.edu?subject="));
+});
+
+test("export: older full-JSON codes still decode", async () => {
+  const e = buildExport(profile, attempt);
+  const old = "UCREW0." + Buffer.from(JSON.stringify(e)).toString("base64url");
+  assert.deepEqual(await decodeCode(old), e);
+});
+
+test("export: a very long name still fits with the code included", async () => {
+  const many = Array.from({ length: 33 }, (_, i) => ({ q: `rpt-0${10 + i}`, h: (i * 2654435761 >>> 0).toString(16).padStart(8, "0"), s: "reporting", c: "ABCD"[i % 4], ok: i % 2, f: "klg"[i % 3], t: 1000 + i * 97, order: ["ABCD", "DCBA", "BDAC", "CADB"][i % 4].split("") }));
+  const long = { name: "Alexandria Montgomery-Vanderbilt Santhanakrishnan", email: "alexandria.montgomery-vanderbilt@utah.edu", cohort: "Summer 2027" };
+  const e = buildExport(long, { ...attempt, answers: many });
+  const mail = buildMailto(config, e, await encodeCode(e));
+  assert.ok(mail.codeIncluded, `mailto length ${mail.url.length}`);
 });
 
 test("export: mailto drops the code (but still works) when it would be too long", () => {

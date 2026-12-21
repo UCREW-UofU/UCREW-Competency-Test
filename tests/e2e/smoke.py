@@ -136,8 +136,10 @@ def main():
         n = take_test(page)
         shot(page, "04-results")
         assert page.locator(".prof-row").count() == 8
+        assert page.locator("text=Download results file").count() == 0, "no file step when the code fits"
+        page.click("text=Email won't open?")
         with page.expect_download() as dl:
-            page.click("text=Download results file")
+            page.click("text=Or download a results file")
         path = DL / dl.value.suggested_filename
         dl.value.save_as(path)
         data = json.loads(path.read_text())

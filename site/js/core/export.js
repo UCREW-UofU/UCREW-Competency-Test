@@ -1,8 +1,8 @@
 // Builds the results export that students email to U-CREW.
 //
 // Format (schema 1): a JSON object. It is shipped two ways:
-//   1. as a downloaded .json file (attach to the email), and
-//   2. as a compressed text "code" (gzip -> base64url) pasted in the email body.
+//   1. as a compressed text "code" (packed, gzip -> base64url) in the email body, and
+//   2. as a .json file, offered only when the code is too long for the email link.
 // analytics/ingest.py accepts either.
 
 export const SCHEMA = 1;
@@ -58,22 +58,44 @@ async function pump(stream, bytes) {
   return new Uint8Array(await new Response(stream.readable).arrayBuffer());
 }
 
-/** "UCREW1." + base64url(gzip(minified JSON)). Falls back to uncompressed "UCREW0." */
+/**
+ * Short form used only inside the email code, so it fits in a mailto: link:
+ * answers become arrays (no repeated key names) and section ids are listed once.
+ * The downloaded .json file keeps the full, readable form.
+ */
+function pack(x) {
+  const { answers, app, ...head } = x;
+  const sections = [...new Set(answers.map((a) => a.s))];
+  return { ...head, S: sections, A: answers.map((a) => [a.q, a.h, sections.indexOf(a.s), a.c, a.ok, a.f, a.t, a.o]) };
+}
+
+function unpack(p) {
+  const { S, A, schema, ...head } = p;
+  return {
+    schema,
+    app: "ucrew-competency-test",
+    ...head,
+    answers: A.map(([q, h, s, c, ok, f, t, o]) => ({ q, h, s: S[s], c, ok, f, t, o })),
+  };
+}
+
+/** "UCREW3." + base64url(gzip(packed JSON)). Falls back to uncompressed "UCREW2." */
 export async function encodeCode(exportObj) {
-  const raw = new TextEncoder().encode(JSON.stringify(exportObj));
-  if (typeof CompressionStream === "undefined") return "UCREW0." + toBase64Url(raw);
-  return "UCREW1." + toBase64Url(await pump(new CompressionStream("gzip"), raw));
+  const raw = new TextEncoder().encode(JSON.stringify(pack(exportObj)));
+  if (typeof CompressionStream === "undefined") return "UCREW2." + toBase64Url(raw);
+  return "UCREW3." + toBase64Url(await pump(new CompressionStream("gzip"), raw));
 }
 
 export async function decodeCode(code) {
   const clean = code.replace(/\s+/g, "");
   const [tag, body] = [clean.slice(0, 7), clean.slice(7)];
   const bytes = fromBase64Url(body);
-  if (tag === "UCREW0.") return JSON.parse(new TextDecoder().decode(bytes));
-  if (tag === "UCREW1.") {
-    return JSON.parse(new TextDecoder().decode(await pump(new DecompressionStream("gzip"), bytes)));
-  }
-  throw new Error("Not a UCREW results code");
+  // 0/1 are the older full-JSON codes; 2/3 are the packed ones.
+  const version = /^UCREW([0-3])\.$/.exec(tag)?.[1];
+  if (version === undefined) throw new Error("Not a UCREW results code");
+  const json = version === "1" || version === "3" ? await pump(new DecompressionStream("gzip"), bytes) : bytes;
+  const obj = JSON.parse(new TextDecoder().decode(json));
+  return version >= "2" ? unpack(obj) : obj;
 }
 
 export function wrapCode(code, width = 72) {
@@ -94,23 +116,16 @@ export function mailSubject(config, exportObj) {
 }
 
 /**
- * mailto: links cannot attach files, so the body carries the results code
- * (works without an attachment). If the code makes the link too long, the body
- * asks the student to attach the downloaded file instead.
+ * mailto: links cannot attach files, so the body carries the results code and
+ * nothing needs attaching. Only if the code makes the link too long does the
+ * body ask the student to attach the downloaded file instead.
  */
 export function buildMailto(config, exportObj, code) {
-  const head = [
-    `Hi ${config.recipient_name || "there"},`,
-    "",
-    `Here are my competency test results.`,
-    "",
-    "Please keep the file attached to this email (if it isn't, attach the .json file that just downloaded).",
-    "",
-  ];
+  const head = [`Hi ${config.recipient_name || "there"},`, ""];
   const mk = (bodyLines) =>
     `mailto:${config.export_email}?subject=${encodeURIComponent(mailSubject(config, exportObj))}` +
     `&body=${encodeURIComponent(bodyLines.join("\r\n"))}`;
-  const withCode = mk([...head, "Backup copy of my results (do not edit):", "", wrapCode(code), "", exportObj.name]);
+  const withCode = mk([...head, "Here are my results (please send without editing):", "", wrapCode(code), "", exportObj.name]);
   if (withCode.length <= MAX_MAILTO) return { url: withCode, codeIncluded: true };
-  return { url: mk([...head, exportObj.name]), codeIncluded: false };
+  return { url: mk([...head, "I attached my results file (the .json I just downloaded).", "", exportObj.name]), codeIncluded: false };
 }
