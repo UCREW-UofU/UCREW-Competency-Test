@@ -30,26 +30,26 @@ export function renderResults(ctx, id) {
       h("span", { class: `tag tag-${lv}` }, LEVELS[lv]));
   });
 
+  const saveFile = () => download(exportFilename(exportObj), JSON.stringify(exportObj, null, 2));
   const sendPanel = h("section", { class: "send", "aria-labelledby": "send-h" });
   const drawSend = () => {
     const sent = !!storage.getAttempt(id).sentAt;
     const mail = code ? buildMailto(config, exportObj, code) : null;
+    const needsFile = !!mail && !mail.codeIncluded;
     mount(sendPanel,
       h("h2", { id: "send-h" }, sent ? "Results sent" : "Send your results to U-CREW"),
       sent
         ? h("p", null, `Thanks. Marked as sent on ${formatDate(storage.getAttempt(id).sentAt)}. U-CREW keeps this one on record; your copy here stays for up to ${retentionLabel(config)}. You can send again if you need to.`)
         : h("p", null, "Your results only reach us when you email them. It takes about a minute."),
       h("ol", { class: "steps" },
-        h("li", null,
-          h("button", { class: "btn", onclick: () => {
-            download(exportFilename(exportObj), JSON.stringify(exportObj, null, 2));
-            step.downloaded = true; drawSend();
-          } }, "Download results file"),
+        // The file is only needed when the results code doesn't fit in the email.
+        needsFile && h("li", null,
+          h("button", { class: "btn", onclick: () => { saveFile(); step.downloaded = true; drawSend(); } }, "Download results file"),
           step.downloaded && h("span", { class: "tag tag-ok" }, "Downloaded")),
         h("li", null,
           h("a", { class: `btn${mail ? "" : " is-disabled"}`, href: mail ? mail.url : "#", "aria-disabled": String(!mail),
             onclick: () => { step.mailOpened = true; setTimeout(drawSend, 50); } }, `Open email to ${config.recipient_name || "U-CREW"}`),
-          h("span", { class: "fine" }, mail && !mail.codeIncluded ? "Attach the file you downloaded." : "Attach the file you downloaded. A backup copy is already in the message.")),
+          h("span", { class: "fine" }, needsFile ? "Attach the file you downloaded, then press send." : "Your results are already in the message. Just press send.")),
         h("li", null,
           h("button", { class: "btn primary", disabled: sent, onclick: () => {
             storage.updateAttempt(id, { sentAt: new Date().toISOString() }); drawSend();
@@ -60,7 +60,8 @@ export function renderResults(ctx, id) {
         h("textarea", { readonly: true, rows: 5, onfocus: (e) => e.target.select() }, code ? wrapCode(code) : "Preparing..."),
         h("button", { class: "btn", onclick: async (e) => {
           try { await navigator.clipboard.writeText(wrapCode(code)); e.target.textContent = "Copied"; } catch { e.target.textContent = "Select the text and copy it"; }
-        } }, "Copy code")),
+        } }, "Copy code"),
+        !needsFile && h("button", { class: "btn quiet", onclick: saveFile }, "Or download a results file to attach")),
     );
   };
   drawSend();

@@ -40,20 +40,33 @@ from workbook import FLAG_NAMES, Store, adopt_legacy_workbook, build_workbook, l
 
 DEFAULT_WORKBOOK = HERE / "UCREW_Skills_Challenge_Results.xlsx"
 CODE_RE = re.compile(r"-----BEGIN UCREW RESULTS-----(.*?)-----END UCREW RESULTS-----", re.S)
-BARE_CODE_RE = re.compile(r"UCREW[01]\.[A-Za-z0-9_\-]{20,}")
+BARE_CODE_RE = re.compile(r"UCREW[0-3]\.[A-Za-z0-9_\-]{20,}")
 REQUIRED = ("attempt_id", "name", "email", "cohort", "submitted_at", "answers")
 ANSWER_KEYS = ("q", "s", "c", "ok")
+
+
+def unpack(packed: dict) -> dict:
+    """Expand the short form used in email codes (see pack() in site/js/core/export.js)."""
+    sections, rows = packed.pop("S"), packed.pop("A")
+    keys = ("q", "h", "s", "c", "ok", "f", "t", "o")
+    answers = [dict(zip(keys, row)) for row in rows]
+    for a in answers:
+        a["s"] = sections[a["s"]]
+    return {**packed, "app": "ucrew-skills-challenge", "answers": answers}
 
 
 def decode_code(code: str) -> dict:
     clean = re.sub(r"\s+", "", code)
     tag, body = clean[:7], clean[7:]
-    raw = base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))
-    if tag == "UCREW1.":
-        raw = gzip.decompress(raw)
-    elif tag != "UCREW0.":
+    version = re.fullmatch(r"UCREW([0-3])\.", tag)
+    if not version:
         raise ValueError("not a UCREW results code")
-    return json.loads(raw.decode("utf8"))
+    raw = base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))
+    # 0/1 are the older full-JSON codes; 2/3 are the packed ones. Odd numbers are gzipped.
+    if int(version[1]) % 2:
+        raw = gzip.decompress(raw)
+    obj = json.loads(raw.decode("utf8"))
+    return unpack(obj) if int(version[1]) >= 2 else obj
 
 
 def codes_in_text(text: str) -> list[str]:

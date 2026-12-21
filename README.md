@@ -23,7 +23,7 @@ Everything runs on GitHub: the site is static (GitHub Pages) and there is no ser
 
 1. Open the site and create your profile (name, @utah.edu email, the semester you started). No password; use your own computer.
 2. **Take test.** Answer each question, mark how you answered (knew it, looked it up, guessed) and read the feedback.
-3. At the end, **download the results file, open the email, attach the file, and send it.**
+3. At the end, **open the email and send it.** The results are already in the message; nothing to attach.
    Your results only reach U-CREW when you email them.
 
 Your history lives in this browser for up to two years (about 6 tests), and can disappear sooner if you clear your
