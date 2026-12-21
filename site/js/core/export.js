@@ -13,7 +13,7 @@ const MAX_MAILTO = 1900; // stay under common mail-client URL limits
 export function buildExport(profile, attempt) {
   return {
     schema: SCHEMA,
-    app: "ucrew-competency-test",
+    app: "ucrew-skills-challenge",
     attempt_id: attempt.id,
     name: profile.name,
     email: profile.email.trim().toLowerCase(),
@@ -73,7 +73,7 @@ function unpack(p) {
   const { S, A, schema, ...head } = p;
   return {
     schema,
-    app: "ucrew-competency-test",
+    app: "ucrew-skills-challenge",
     ...head,
     answers: A.map(([q, h, s, c, ok, f, t, o]) => ({ q, h, s: S[s], c, ok, f, t, o })),
   };
@@ -112,7 +112,7 @@ export function exportFilename(exportObj) {
 
 export function mailSubject(config, exportObj) {
   const day = (exportObj.submitted_at || "").slice(0, 10);
-  return `${config.email_subject_prefix || "UCREW competency results"} - ${exportObj.name} - ${exportObj.cohort} - ${day}`;
+  return `${config.email_subject_prefix || "UCREW skills challenge results"} - ${exportObj.name} - ${exportObj.cohort} - ${day}`;
 }
 
 /**
@@ -125,7 +125,7 @@ export function buildMailto(config, exportObj, code) {
   const mk = (bodyLines) =>
     `mailto:${config.export_email}?subject=${encodeURIComponent(mailSubject(config, exportObj))}` +
     `&body=${encodeURIComponent(bodyLines.join("\r\n"))}`;
-  const withCode = mk([...head, "Here are my results (please send without editing):", "", wrapCode(code), "", exportObj.name]);
+  const withCode = mk([...head, "Here are my skills challenge results (please send without editing):", "", wrapCode(code), "", exportObj.name]);
   if (withCode.length <= MAX_MAILTO) return { url: withCode, codeIncluded: true };
   return { url: mk([...head, "I attached my results file (the .json I just downloaded).", "", exportObj.name]), codeIncluded: false };
 }

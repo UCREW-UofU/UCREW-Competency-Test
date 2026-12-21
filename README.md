@@ -1,7 +1,7 @@
-# U-CREW competency test
+# U-CREW skills challenge
 
-The fundamentals test every U-CREW team member takes when hired and again each semester.
-It is an open-notes, multiple-choice test. Its main job is to show **what students know,
+The fundamentals skills challenge every U-CREW team member takes when hired and again each semester.
+It is an open-notes, multiple-choice challenge. Its main job is to show **what students know,
 where training should focus next, and whether training worked**, not to grade anyone.
 
 Everything runs on GitHub: the site is static (GitHub Pages) and there is no server or database.
@@ -10,7 +10,7 @@ Everything runs on GitHub: the site is static (GitHub Pages) and there is no ser
  Student's browser                               Creed's computer
  ┌──────────────────────────┐   email   ┌───────────────────────────────┐
  │ site/  (GitHub Pages)     │ ────────► │ python analytics/ingest.py    │
- │  draw test from the bank  │ results   │   └─► UCREW_Competency_       │
+ │  draw test from the bank  │ results   │   └─► UCREW_Skills_Challenge_ │
  │  grade, show history      │ export    │       Results.xlsx            │
  │  history kept in browser  │ (.json)   │       (tables, charts, items) │
  └──────────────────────────┘           └───────────────────────────────┘

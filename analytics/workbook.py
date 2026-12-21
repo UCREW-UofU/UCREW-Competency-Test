@@ -84,6 +84,19 @@ def _rows(ws, headers):
         yield {h: row[i] for h, i in idx.items()}
 
 
+LEGACY_WORKBOOK_NAME = "UCREW_Competency_Results.xlsx"
+WORKBOOK_NAME = "UCREW_Skills_Challenge_Results.xlsx"
+
+
+def adopt_legacy_workbook(path: Path) -> None:
+    """The workbook used to be called UCREW_Competency_Results.xlsx. If that file is
+    still there and the new one is not, rename it so no results are orphaned."""
+    old = path.with_name(LEGACY_WORKBOOK_NAME)
+    if path.name == WORKBOOK_NAME and not path.exists() and old.exists():
+        old.rename(path)
+        print(f"Renamed {old.name} to {path.name} (same data, new brand name).")
+
+
 def load_store(path: Path) -> Store:
     store = Store()
     if not path.exists():
@@ -308,7 +321,7 @@ def _readme(ws):
     lines = [
         ("", f_base),
         ("", f_base),
-        ("UCREW competency test: results workbook", f_title),
+        ("UCREW skills challenge: results workbook", f_title),
         ("", f_base),
         ("How this file is updated", f_bold),
         ("Run: python analytics/ingest.py <folder or files> and this workbook is updated in place.", f_base),

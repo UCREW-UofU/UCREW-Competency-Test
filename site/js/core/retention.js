@@ -26,7 +26,7 @@ export function restoreRequestMailto(config, profile) {
   const lines = [
     `Hi ${who},`,
     "",
-    "Please send me my U-CREW competency test history file so I can restore it.",
+    "Please send me my U-CREW skills challenge history file so I can restore it.",
     "",
     profile && profile.name ? `Name: ${profile.name}` : null,
     profile && profile.email ? `Email: ${profile.email}` : null,
@@ -34,6 +34,6 @@ export function restoreRequestMailto(config, profile) {
     "",
     "Thanks",
   ].filter((l) => l !== null);
-  const subject = `${config.email_subject_prefix || "UCREW competency"}: history restore request`;
+  const subject = `${config.email_subject_prefix || "UCREW skills challenge"}: history restore request`;
   return `mailto:${config.export_email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
 }

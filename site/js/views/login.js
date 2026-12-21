@@ -11,7 +11,7 @@ export function renderLogin(ctx) {
   mount(document.getElementById("hero"),
     h("div", { class: "hero hero-inner-wrap" },
       h("div", { class: "hero-inner" },
-        h("h1", null, "Competency test"),
+        h("h1", null, "Skills challenge"),
         h("p", null, "The fundamentals every U-CREW team member knows. Open notes, no grades."))));
 
   const show = (mode, arg = {}) => {

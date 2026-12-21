@@ -7,7 +7,7 @@ git clone https://github.com/UCREW-UofU/UCREW-Competency-Test.git && cd UCREW-Co
 pip install -r requirements.txt
 mkdir -p analytics/inbox           # git-ignored: save student emails and .json files here
 python analytics/ingest.py analytics/inbox
-# opens nothing by itself: open analytics/UCREW_Competency_Results.xlsx in Excel
+# opens nothing by itself: open analytics/UCREW_Skills_Challenge_Results.xlsx in Excel
 ```
 
 Until a student emails a result there is nothing to load. To see the workbook with fake data first, use "Try it with fake data" below.
@@ -28,7 +28,7 @@ Until a student emails a result there is nothing to load. To see the workbook wi
    python analytics/ingest.py analytics/inbox
    ```
 
-4. Open `analytics/UCREW_Competency_Results.xlsx`.
+4. Open `analytics/UCREW_Skills_Challenge_Results.xlsx`. (An older `UCREW_Competency_Results.xlsx` is renamed to this automatically on the next run; no data changes.)
 
 Run it as often as you like. A test already in the workbook (same attempt id) is skipped, and an
 attachment plus the pasted code from the same email counts once. Unreadable files are listed and skipped;

@@ -59,9 +59,9 @@ async function loadJson(url) {
 function drawBar() {
   const profile = ctx.storage && ctx.storage.getProfile();
   mount(bar,
-    h("a", { class: "brand", href: "#/home", "aria-label": "U-CREW competency test home" },
+    h("a", { class: "brand", href: "#/home", "aria-label": "U-CREW skills challenge home" },
       h("img", { class: "brand-logo", src: "assets/ucrew-logo.svg", alt: "U-CREW, Utah Center for Renewables, Efficiency & Workforce, University of Utah" }),
-      h("span", { class: "brand-name" }, "Competency test")),
+      h("span", { class: "brand-name" }, "Skills challenge")),
     profile && h("div", { class: "who" },
       h("span", null, profile.name), h("span", { class: "who-cohort" }, profile.cohort),
       h("button", { class: "linkbtn", type: "button", onclick: signOut }, "Sign out")),
